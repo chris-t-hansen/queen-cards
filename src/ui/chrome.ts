@@ -217,7 +217,8 @@ export function drawModalDialog(
 
 /**
  * Draw a classic 1989 Sierra Hoyle speech bubble with a pointed tail aimed at (anchorX, anchorY).
- * Automatically clamps inside the 320x200 viewport so text never clips!
+ * Prefers placing the bubble UNDER the character (tail pointing up), automatically clamping
+ * inside the 320x200 viewport so text never clips!
  */
 export function drawSpeechBubble(
   buf: EgaBuffer,
@@ -225,7 +226,7 @@ export function drawSpeechBubble(
   anchorY: number,
   speaker: string,
   text: string,
-  opts: { accent?: number; subtitle?: string } = {}
+  opts: { accent?: number; subtitle?: string; preferBelow?: boolean; bottomLimit?: number } = {}
 ): void {
   const maxTextW = 148;
   const maxChars = Math.floor(maxTextW / 6);
@@ -251,12 +252,16 @@ export function drawSpeechBubble(
   const extraSub = opts.subtitle ? 9 : 0;
   const bh = 14 + lines.length * 8 + extraSub + 4;
 
-  // Position bubble above anchor if room, else below; clamp horizontally inside 6..314
-  const placeAbove = anchorY - bh - 7 >= MENU_BAR_H + 4;
+  const preferBelow = opts.preferBelow ?? true;
+  const bottomLimit = opts.bottomLimit ?? 182;
+  const fitsBelow = anchorY + 6 + bh <= bottomLimit;
+  const fitsAbove = anchorY - bh - 7 >= MENU_BAR_H + 4;
+  const placeBelow = preferBelow ? fitsBelow || !fitsAbove : !fitsAbove;
+
   const bx = Math.max(6, Math.min(314 - bw, Math.round(anchorX - bw / 2)));
-  const by = placeAbove
-    ? Math.max(MENU_BAR_H + 2, anchorY - bh - 6)
-    : Math.min(194 - bh, anchorY + 6);
+  const by = placeBelow
+    ? Math.min(bottomLimit - bh, anchorY + 6)
+    : Math.max(MENU_BAR_H + 2, anchorY - bh - 6);
 
   // Drop shadow & crisp SCI0 white bubble
   buf.fillRect(bx + 2, by + 2, bw, bh, EGA.BLACK);
@@ -265,7 +270,7 @@ export function drawSpeechBubble(
 
   // Little triangular speech tail pointing at the character!
   const tailX = Math.max(bx + 8, Math.min(bx + bw - 9, anchorX));
-  if (placeAbove) {
+  if (!placeBelow) {
     for (let i = 0; i < 5; i++) {
       buf.hLine(tailX - (4 - i), by + bh + i - 1, (4 - i) * 2 + 1, EGA.BRIGHT_WHITE);
       buf.setPixel(tailX - (4 - i) - 1, by + bh + i - 1, EGA.BLACK);

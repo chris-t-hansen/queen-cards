@@ -435,7 +435,7 @@ export default function App() {
           }
           activeEngine.render(buf, gCtx, hoverX, hoverY);
 
-          // Draw floating Hoyle speech bubble over the speaking opponent during banter/arguments!
+          // Draw floating Hoyle speech bubble right UNDER the speaking opponent's portrait!
           if (activeTableBubble && !activeModal && !menuState.openMenu) {
             const opIdx = gCtx.opponents.findIndex(
               (o) => o.id === activeTableBubble!.speaker.id
@@ -443,10 +443,29 @@ export default function App() {
             const count = gCtx.opponents.length;
             let anchorX = 160;
             let anchorY = 52;
-            if (count === 2) {
-              anchorX = opIdx === 0 ? 52 : 268;
+            if (selectedGame.id === 'cribbage') {
+              anchorX = 28;
+              anchorY = 52;
+            } else if (selectedGame.id === 'gin-rummy') {
+              anchorX = 34;
+              anchorY = 52;
+            } else if (selectedGame.id === 'hearts') {
+              if (opIdx === 0) {
+                anchorX = 30;
+                anchorY = 94;
+              } else if (opIdx === 1) {
+                anchorX = 160;
+                anchorY = 50;
+              } else {
+                anchorX = 290;
+                anchorY = 94;
+              }
+            } else if (count === 2) {
+              anchorX = opIdx === 0 ? 48 : 272;
+              anchorY = 52;
             } else if (count >= 3) {
-              anchorX = opIdx === 0 ? 44 : opIdx === 1 ? 160 : 276;
+              anchorX = opIdx === 0 ? 40 : opIdx === 1 ? 160 : 280;
+              anchorY = 52;
             }
             drawSpeechBubble(
               buf,
@@ -454,7 +473,7 @@ export default function App() {
               anchorY,
               activeTableBubble.speaker.shortName,
               activeTableBubble.text,
-              { accent: EGA.MAGENTA }
+              { accent: EGA.MAGENTA, preferBelow: true, bottomLimit: 180 }
             );
           }
         }
