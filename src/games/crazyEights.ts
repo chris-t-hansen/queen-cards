@@ -296,9 +296,9 @@ export class CrazyEightsGame implements CardGameEngine {
               { x: 256, y: 16 },
             ]
           : [
-              { x: 24, y: 16 },
+              { x: 16, y: 16 },
               { x: 144, y: 16 },
-              { x: 264, y: 16 },
+              { x: 272, y: 16 },
             ];
 
     aiSeats.forEach((seat, idx) => {

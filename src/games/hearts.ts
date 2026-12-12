@@ -364,11 +364,9 @@ export class HeartsGame implements CardGameEngine {
           selected: isTurn,
         });
       }
-      const nameAlign = i === 1 ? 'left' : i === 3 ? 'right' : 'center';
-      const nameX = i === 1 ? 8 : i === 3 ? 312 : pos.x + 16;
-      drawText(buf, s.name, nameX, pos.y + 35, {
+      drawText(buf, s.name, pos.x + 16, pos.y + 35, {
         color: isTurn ? EGA.BRIGHT_YELLOW : EGA.BRIGHT_WHITE,
-        align: nameAlign,
+        align: 'center',
       });
       drawText(buf, `${s.roundPoints}/${s.totalScore}`, pos.x + 16, pos.y + 44, {
         color: EGA.BRIGHT_CYAN,

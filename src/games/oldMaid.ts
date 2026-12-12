@@ -228,9 +228,9 @@ export class OldMaidGame implements CardGameEngine {
               { x: 248, y: 15 },
             ]
           : [
-              { x: 24, y: 15 },
+              { x: 20, y: 15 },
               { x: 144, y: 15 },
-              { x: 264, y: 15 },
+              { x: 268, y: 15 },
             ];
 
     const humanTargetIdx = this.turn === 0 ? this.targetIndexFor(0) : -1;

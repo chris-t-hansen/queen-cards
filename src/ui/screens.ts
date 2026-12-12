@@ -188,9 +188,9 @@ export function drawGameSelectScreen(
     align: 'center',
   });
 
-  // Left header: CHOOSE YOUR DECK FIRST (138px wide so all 22 chars fit with generous padding!)
-  buf.fillRect(10, 34, 138, 10, EGA.BRIGHT_RED);
-  buf.strokeRect(10, 34, 138, 10, EGA.BLACK);
+  // Left header: CHOOSE YOUR DECK FIRST
+  buf.fillRect(19, 34, 120, 10, EGA.BRIGHT_RED);
+  buf.strokeRect(19, 34, 120, 10, EGA.BLACK);
   drawText(buf, 'CHOOSE YOUR DECK FIRST', 79, 36, {
     color: EGA.BLACK,
     align: 'center',
@@ -425,14 +425,12 @@ export function drawOpponentSelectScreen(
       drawSpeechBubble(
         buf,
         pRect.x + (pRect.w >> 1),
-        pRect.y + pRect.h,
+        pRect.y + 6,
         ch.shortName,
         bubbleText,
         {
           accent: isRej ? EGA.RED : EGA.BLUE,
           subtitle,
-          preferBelow: true,
-          bottomLimit: 184,
         }
       );
     }
