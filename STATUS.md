@@ -2,7 +2,8 @@
 
 **Last Updated:** 2026-12-12  
 **Project:** Queen Cards (1989 Sierra *Hoyle's Official Book of Games* EGA Parody)  
-**Target Platform:** Google AI Studio (React + TypeScript + Vite, HTML5 Canvas)  
+**Development Environments:** Antigravity & Google AI Studio (synced)  
+**Target Platform:** Web (React + TypeScript + Vite, HTML5 Canvas — playable in Google AI Studio & local browser)  
 **Google Drive Folder:** [Queen Cards](https://drive.google.com/drive/folders/1VnFM333vPHUsZuNVlEENtwlgL5ezzrWJ)
 
 ---
@@ -57,3 +58,4 @@ All 6 Hoyle Vol. 1 card games, the strict 320×200 16-color EGA engine, the anim
 - **2026-12-12 (Docs & Hygiene):** Updated `README.md` with a full project overview, soundtrack table, and Google AI Studio run instructions; expanded `.gitignore` with macOS (`.DS_Store`, `._*`), editor (`.vscode/`, `.idea/`, swap files), and `dist-ssr` / `*.local` rules.
 - **2026-12-12 (v1.4 UI Layout Polish):** Widened the `CHOOSE YOUR DECK FIRST` banner on Game Select (`src/ui/screens.ts`) so all text fits cleanly inside; updated `drawSpeechBubble` (`src/ui/chrome.ts`) and `src/App.tsx` so voice bubbles appear directly under each character's portrait across Opponent Select and all 6 games; moved the Cribbage opponent's full name cleanly into the Royal Queen Cribbage Board header (`src/games/cribbage.ts`) and adjusted edge seat alignments in Crazy Eights, Old Maid, and Hearts so long names never clip.
 - **2026-12-12 (v1.5 Red Special Fretboard Cribbage Board & Dual-Peg Leapfrog Animation):** Redesigned the Cribbage Board (`src/games/cribbage.ts`) as Brian May's **Red Special fretboard** (ebony-stained oak fretboard, cream binding, Red Special mahogany frame, brass zero-fret nut, 24 silver fret wires, authentic mother-of-pearl dot inlays with double dots at frets 7 & 19 and triple dots at frets 12 & 24, 6 guitar strings, and the 121st Golden Crown Finish Hole). Added authentic **2 pegs per player** (back peg + front peg) with queued parabolic leapfrog hop animations and peg-click SFX on landing.
+- **2026-12-12 (Workflow Sync):** Synced project with **Google AI Studio**; active development is now shared across both **Antigravity** and **Google AI Studio**.
