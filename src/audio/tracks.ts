@@ -64,7 +64,7 @@ export function noteToFreq(note: string | null | undefined): number | null {
  * [lead, leadDur, bass, harm, drum]
  */
 function buildSteps(
-  rows: ReadonlyArray<readonly [string | null, number?, (string | null)?, (string | null)?, ('K' | 'S' | 'H' | null)?]>
+  rows: ReadonlyArray<readonly [string | null, number?, string | null?, string | null?, ('K' | 'S' | 'H' | null)?]>
 ): MusicStep[] {
   return rows.map(([lead, leadDur, bass, harm, drum]) => ({
     lead,

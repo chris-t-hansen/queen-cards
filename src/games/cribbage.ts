@@ -139,10 +139,21 @@ function scorePeggingPlay(pile: Card[], newSum: number): { pts: number; reason: 
   return { pts, reason: reasons.join(', ') };
 }
 
+interface PegAnim {
+  who: 'human' | 'ai';
+  stationaryBack: number;
+  fromScore: number;
+  toScore: number;
+  elapsedMs: number;
+  durationMs: number;
+}
+
 /**
- * Draw the bespoke Queen-Themed EGA Cribbage Board!
- * Styled like Brian May's Red Special mahogany wood with gold royal trim,
- * a tiny Queen Crown at the 121 Finish Hole, and 2 winding 120-hole tracks.
+ * Draw the bespoke Brian May "Red Special" Fretboard Cribbage Board!
+ * - Red Special mahogany binding & ebony-stained oak fretboard
+ * - 24 silver fret wires + iconic pearl dot inlays (double at 7 & 19, triple at 12 & 24)
+ * - 6 subtle guitar strings & 121st Golden Crown Finish Hole
+ * - Authentic TWO pegs per player (back peg + front peg) with leapfrog hop animation!
  */
 function drawQueenCribbageBoard(
   buf: EgaBuffer,
@@ -150,81 +161,194 @@ function drawQueenCribbageBoard(
   y: number,
   w: number,
   h: number,
-  humanScore: number,
-  aiScore: number
+  humanBack: number,
+  humanFront: number,
+  aiBack: number,
+  aiFront: number,
+  opponentName: string,
+  anim: PegAnim | null
 ): void {
   // Drop shadow
   buf.fillRect(x + 2, y + 2, w, h, EGA.BLACK);
-  // Rich Red Special mahogany wood grain (dithered RED + BROWN)
-  buf.ditherRect(x, y, w, h, EGA.BROWN, EGA.RED, 'hstripe');
-  // Gold royal double trim
+  // Outer Red Special mahogany binding
+  buf.ditherRect(x, y, w, h, EGA.RED, EGA.BROWN, 'hstripe');
   buf.strokeRect(x, y, w, h, EGA.BRIGHT_YELLOW);
   buf.strokeRect(x + 1, y + 1, w - 2, h - 2, EGA.BLACK);
 
-  // Header label & mini crown on the board
-  drawText(buf, 'ROYAL QUEEN CRIBBAGE', x + 6, y + 3, { color: EGA.BRIGHT_YELLOW });
+  // Header strip on mahogany binding
+  drawText(buf, 'RED SPECIAL CRIBBAGE', x + 5, y + 2, { color: EGA.BRIGHT_YELLOW });
+  drawText(buf, `vs ${opponentName}`, x + w - 6, y + 2, {
+    color: EGA.BRIGHT_CYAN,
+    align: 'right',
+  });
 
-  // 3 lanes of 40 holes each (0..40 right, 41..80 left, 81..120 right)
-  const trackLeft = x + 8;
-  const trackRight = x + w - 22;
-  const trackW = trackRight - trackLeft;
-  const rowYs = [y + 15, y + 26, y + 37];
+  // Ebony-stained Red Special fretboard area (y + 10 .. y + h - 3)
+  const fbX = x + 10;
+  const fbY = y + 10;
+  const fbW = w - 28;
+  const fbH = h - 13;
 
-  const holeCoord = (score: number, isHuman: boolean): { hx: number; hy: number } => {
-    const s = Math.max(0, Math.min(121, score));
-    if (s >= 121) {
-      return { hx: x + w - 10, hy: y + (h >> 1) };
+  // Brass zero-fret nut on left (start area for hole 0 pegs)
+  buf.fillRect(x + 3, fbY, 7, fbH, EGA.BROWN);
+  buf.vLine(fbX - 1, fbY, fbH, EGA.BRIGHT_YELLOW);
+  buf.vLine(fbX - 2, fbY, fbH, EGA.BRIGHT_WHITE);
+
+  // Dark oak fretboard base with subtle wood grain
+  buf.fillRect(fbX, fbY, fbW, fbH, EGA.BLACK);
+  buf.hLine(fbX, fbY, fbW, EGA.BRIGHT_WHITE); // cream/white fretboard binding top
+  buf.hLine(fbX, fbY + fbH - 1, fbW, EGA.BRIGHT_WHITE); // cream/white fretboard binding bottom
+
+  // 24 metallic silver fret wires (24 frets across the fretboard!)
+  for (let fret = 1; fret <= 24; fret++) {
+    const fx = Math.round(fbX + (fret / 24) * fbW);
+    buf.vLine(fx, fbY + 1, fbH - 2, EGA.DARK_GRAY);
+    if (fret % 3 === 0) {
+      buf.setPixel(fx, fbY + 1, EGA.LIGHT_GRAY);
+      buf.setPixel(fx, fbY + fbH - 2, EGA.LIGHT_GRAY);
     }
-    if (s === 0) {
-      return { hx: trackLeft - 4, hy: rowYs[0] + (isHuman ? 0 : 4) };
-    }
-    const idx = s - 1; // 0..119
-    const lane = Math.floor(idx / 40); // 0, 1, 2
-    const posInLane = idx % 40; // 0..39
-    const frac = lane === 1 ? (39 - posInLane) / 39 : posInLane / 39;
-    const hx = Math.round(trackLeft + frac * trackW);
-    const hy = rowYs[lane] + (isHuman ? 0 : 4);
-    return { hx, hy };
+  }
+
+  // Iconic Red Special mother-of-pearl fret dot inlays!
+  // (Single dots at 3,5,9,15,17,21; Double dots at 7,19; Triple dots at 12,24!)
+  const midY = fbY + (fbH >> 1);
+  const drawInlayDot = (dx: number, dy: number) => {
+    buf.fillRect(dx, dy, 2, 2, EGA.LIGHT_GRAY);
+    buf.setPixel(dx, dy, EGA.BRIGHT_WHITE);
   };
+  for (const fret of [3, 5, 7, 9, 12, 15, 17, 19, 21, 24]) {
+    const cx = Math.round(fbX + ((fret - 0.5) / 24) * fbW) - 1;
+    if (fret === 12 || fret === 24) {
+      drawInlayDot(cx, midY - 7);
+      drawInlayDot(cx, midY - 1);
+      drawInlayDot(cx, midY + 5);
+    } else if (fret === 7 || fret === 19) {
+      drawInlayDot(cx, midY - 5);
+      drawInlayDot(cx, midY + 3);
+    } else {
+      drawInlayDot(cx, midY - 1);
+    }
+  }
 
-  // Draw lane divider inlays & 5-hole groupings
+  // 6 subtle guitar strings across the fretboard
+  const rowYs = [fbY + 4, fbY + 14, fbY + 24];
   for (let lane = 0; lane < 3; lane++) {
-    buf.hLine(trackLeft - 2, rowYs[lane] - 2, trackW + 4, EGA.BLACK);
+    buf.hLine(fbX, rowYs[lane], fbW, EGA.DARK_GRAY);
+    buf.hLine(fbX, rowYs[lane] + 4, fbW, EGA.DARK_GRAY);
+  }
+
+  // 120 peg holes (3 lanes x 40 holes)
+  const trackLeft = fbX + 3;
+  const trackW = fbW - 6;
+  for (let lane = 0; lane < 3; lane++) {
     for (let p = 0; p < 40; p += 2) {
       const hx = Math.round(trackLeft + (p / 39) * trackW);
       buf.setPixel(hx, rowYs[lane], EGA.BLACK);
       buf.setPixel(hx, rowYs[lane] + 4, EGA.BLACK);
-      if (p % 10 === 0) {
-        buf.setPixel(hx, rowYs[lane] + 2, EGA.BRIGHT_YELLOW);
-      }
     }
   }
 
-  // 121st Finish Crown Hole on right end!
-  const fx = x + w - 10;
-  const fy = y + (h >> 1);
-  buf.fillCircle(fx, fy, 6, EGA.RED);
-  buf.strokeRect(fx - 4, fy - 4, 9, 8, EGA.BRIGHT_YELLOW);
-  buf.setPixel(fx - 3, fy - 5, EGA.BRIGHT_YELLOW);
-  buf.setPixel(fx, fy - 6, EGA.BRIGHT_YELLOW);
-  buf.setPixel(fx + 3, fy - 5, EGA.BRIGHT_YELLOW);
-  buf.setPixel(fx, fy, EGA.BLACK);
+  // Right side: Red Special bridge & 121st Finish Crown Hole
+  const finX = x + w - 10;
+  const finY = fbY + (fbH >> 1);
+  buf.fillRect(x + w - 17, fbY, 14, fbH, EGA.RED);
+  buf.strokeRect(x + w - 17, fbY, 14, fbH, EGA.BRIGHT_YELLOW);
+  buf.fillCircle(finX, finY, 4, EGA.BROWN);
+  buf.setPixel(finX, finY, EGA.BLACK);
+  // Tiny crown above 121 hole
+  buf.hLine(finX - 3, finY - 7, 7, EGA.BRIGHT_YELLOW);
+  buf.setPixel(finX - 3, finY - 8, EGA.BRIGHT_YELLOW);
+  buf.setPixel(finX, finY - 9, EGA.BRIGHT_YELLOW);
+  buf.setPixel(finX + 3, finY - 8, EGA.BRIGHT_YELLOW);
 
-  // Draw Player Peg (Gold) & Opponent Peg (Bright Cyan)
-  const hp = holeCoord(humanScore, true);
-  buf.fillRect(hp.hx - 1, hp.hy - 2, 3, 3, EGA.BRIGHT_YELLOW);
-  buf.setPixel(hp.hx, hp.hy - 3, EGA.BRIGHT_WHITE);
+  const holeCoord = (
+    score: number,
+    isHuman: boolean,
+    isBackAtZero = false
+  ): { hx: number; hy: number } => {
+    const s = Math.max(0, Math.min(121, score));
+    if (s >= 121) {
+      return { hx: finX, hy: finY };
+    }
+    if (s === 0) {
+      return {
+        hx: isBackAtZero ? x + 5 : x + 7,
+        hy: rowYs[0] + (isHuman ? 0 : 4),
+      };
+    }
+    const idx = s - 1; // 0..119
+    const lane = Math.floor(idx / 40);
+    const posInLane = idx % 40;
+    const frac = lane === 1 ? (39 - posInLane) / 39 : posInLane / 39;
+    return {
+      hx: Math.round(trackLeft + frac * trackW),
+      hy: rowYs[lane] + (isHuman ? 0 : 4),
+    };
+  };
 
-  const ap = holeCoord(aiScore, false);
-  buf.fillRect(ap.hx - 1, ap.hy - 1, 3, 3, EGA.BRIGHT_CYAN);
-  buf.setPixel(ap.hx, ap.hy - 2, EGA.BRIGHT_WHITE);
+  const drawPeg = (hx: number, hy: number, isHuman: boolean, isFront: boolean, hopOffset = 0) => {
+    const body = isHuman
+      ? isFront
+        ? EGA.BRIGHT_YELLOW
+        : EGA.BROWN
+      : isFront
+        ? EGA.BRIGHT_CYAN
+        : EGA.CYAN;
+    const cap = isFront ? EGA.BRIGHT_WHITE : isHuman ? EGA.BRIGHT_YELLOW : EGA.BRIGHT_CYAN;
+    if (hopOffset > 0) {
+      // Shadow on fretboard underneath hopping peg
+      buf.fillRect(hx - 1, hy, 3, 1, EGA.BLACK);
+    }
+    const py = Math.round(hy - hopOffset);
+    buf.fillRect(hx - 1, py - (isFront ? 3 : 2), 3, isFront ? 4 : 3, body);
+    buf.setPixel(hx, py - (isFront ? 4 : 3), cap);
+  };
+
+  // Draw Human pegs (back + front, animating back peg leapfrogging over stationary peg!)
+  if (anim && anim.who === 'human') {
+    const statPos = holeCoord(anim.stationaryBack, true, false);
+    drawPeg(statPos.hx, statPos.hy, true, false);
+    const t = Math.min(1, anim.elapsedMs / anim.durationMs);
+    const fromP = holeCoord(anim.fromScore, true, true);
+    const toP = holeCoord(anim.toScore, true, false);
+    const curX = Math.round(fromP.hx + (toP.hx - fromP.hx) * t);
+    const curY = Math.round(fromP.hy + (toP.hy - fromP.hy) * t);
+    const hop = Math.sin(t * Math.PI) * 10;
+    drawPeg(curX, curY, true, true, hop);
+  } else {
+    const hBackPos = holeCoord(humanBack, true, true);
+    drawPeg(hBackPos.hx, hBackPos.hy, true, false);
+    const hFrontPos = holeCoord(humanFront, true, false);
+    drawPeg(hFrontPos.hx, hFrontPos.hy, true, true);
+  }
+
+  // Draw AI pegs (back + front, animating back peg leapfrogging over stationary peg!)
+  if (anim && anim.who === 'ai') {
+    const statPos = holeCoord(anim.stationaryBack, false, false);
+    drawPeg(statPos.hx, statPos.hy, false, false);
+    const t = Math.min(1, anim.elapsedMs / anim.durationMs);
+    const fromP = holeCoord(anim.fromScore, false, true);
+    const toP = holeCoord(anim.toScore, false, false);
+    const curX = Math.round(fromP.hx + (toP.hx - fromP.hx) * t);
+    const curY = Math.round(fromP.hy + (toP.hy - fromP.hy) * t);
+    const hop = Math.sin(t * Math.PI) * 10;
+    drawPeg(curX, curY, false, true, hop);
+  } else {
+    const aBackPos = holeCoord(aiBack, false, true);
+    drawPeg(aBackPos.hx, aBackPos.hy, false, false);
+    const aFrontPos = holeCoord(aiFront, false, false);
+    drawPeg(aFrontPos.hx, aFrontPos.hy, false, true);
+  }
 }
 
 export class CribbageGame implements CardGameEngine {
   readonly title = 'CRIBBAGE';
   private opponent!: CharacterProfile;
+  private humanBackScore = 0;
   private humanScore = 0;
+  private aiBackScore = 0;
   private aiScore = 0;
+  private pegAnim: PegAnim | null = null;
+  private pegAnimQueue: PegAnim[] = [];
   private humanDealer = true;
 
   private humanHand: Card[] = [];
@@ -253,8 +377,12 @@ export class CribbageGame implements CardGameEngine {
 
   init(ctx: GameContext): void {
     this.opponent = ctx.opponents[0];
+    this.humanBackScore = 0;
     this.humanScore = 0;
+    this.aiBackScore = 0;
     this.aiScore = 0;
+    this.pegAnim = null;
+    this.pegAnimQueue = [];
     this.humanDealer = true;
     this.startRound();
     this.banterSpeaker = this.opponent.shortName;
@@ -263,8 +391,36 @@ export class CribbageGame implements CardGameEngine {
 
   private addPoints(who: 'human' | 'ai', pts: number, note?: string): boolean {
     if (pts <= 0) return false;
-    if (who === 'human') this.humanScore = Math.min(121, this.humanScore + pts);
-    else this.aiScore = Math.min(121, this.aiScore + pts);
+    if (who === 'human') {
+      const fromBack = this.humanBackScore;
+      const prevFront = this.humanScore;
+      this.humanBackScore = prevFront;
+      this.humanScore = Math.min(121, prevFront + pts);
+      this.pegAnimQueue.push({
+        who: 'human',
+        stationaryBack: prevFront,
+        fromScore: fromBack,
+        toScore: this.humanScore,
+        elapsedMs: 0,
+        durationMs: 360,
+      });
+    } else {
+      const fromBack = this.aiBackScore;
+      const prevFront = this.aiScore;
+      this.aiBackScore = prevFront;
+      this.aiScore = Math.min(121, prevFront + pts);
+      this.pegAnimQueue.push({
+        who: 'ai',
+        stationaryBack: prevFront,
+        fromScore: fromBack,
+        toScore: this.aiScore,
+        elapsedMs: 0,
+        durationMs: 360,
+      });
+    }
+    if (!this.pegAnim && this.pegAnimQueue.length > 0) {
+      this.pegAnim = this.pegAnimQueue.shift()!;
+    }
     soundEngine.playPegClick();
     if (note) {
       this.banterSpeaker = who === 'human' ? 'Pegged!' : this.opponent.shortName;
@@ -473,6 +629,15 @@ export class CribbageGame implements CardGameEngine {
   }
 
   update(dtMs: number, ctx: GameContext): void {
+    // Advance dual-peg leapfrog animation in every phase!
+    if (this.pegAnim) {
+      this.pegAnim.elapsedMs += dtMs;
+      if (this.pegAnim.elapsedMs >= this.pegAnim.durationMs) {
+        soundEngine.playPegClick();
+        this.pegAnim = this.pegAnimQueue.shift() ?? null;
+      }
+    }
+
     if (this.phase !== 'pegging' || this.pegTurn !== 'ai') return;
     this.aiTimer += dtMs;
     if (this.aiTimer < speedToAiDelay(ctx.speed)) return;
@@ -525,8 +690,12 @@ export class CribbageGame implements CardGameEngine {
 
     if (this.phase === 'matchOver') {
       if (!this.modalBtnRect || pointInRect(x, y, this.modalBtnRect)) {
+        this.humanBackScore = 0;
         this.humanScore = 0;
+        this.aiBackScore = 0;
         this.aiScore = 0;
+        this.pegAnim = null;
+        this.pegAnimQueue = [];
         this.humanDealer = true;
         this.startRound();
       }
@@ -585,17 +754,28 @@ export class CribbageGame implements CardGameEngine {
   render(buf: EgaBuffer, ctx: GameContext, hoverX: number, hoverY: number): void {
     buf.drawHoyleTable(MENU_BAR_H);
 
-    // Top-left: Opponent Portrait & Score
+    // Top-left: Opponent Portrait & Compact Scores (full name shown cleanly on the board header!)
     drawCharacterPortrait(buf, this.opponent.id, 12, 15, {
       compact: true,
       selected: this.phase === 'pegging' && this.pegTurn === 'ai',
     });
-    drawText(buf, this.opponent.shortName, 28, 51, { color: EGA.BRIGHT_CYAN, align: 'center' });
-    drawText(buf, `AI:${this.aiScore}`, 28, 60, { color: EGA.BRIGHT_CYAN, align: 'center' });
-    drawText(buf, `YOU:${this.humanScore}`, 28, 69, { color: EGA.BRIGHT_YELLOW, align: 'center' });
+    drawText(buf, `AI:${this.aiScore}`, 28, 52, { color: EGA.BRIGHT_CYAN, align: 'center' });
+    drawText(buf, `YOU:${this.humanScore}`, 28, 61, { color: EGA.BRIGHT_YELLOW, align: 'center' });
 
-    // Top-right: Queen-Themed EGA Cribbage Board!
-    drawQueenCribbageBoard(buf, 54, 15, 254, 46, this.humanScore, this.aiScore);
+    // Top-right: Brian May Red Special Fretboard Cribbage Board (2 pegs per player + hop animation!)
+    drawQueenCribbageBoard(
+      buf,
+      54,
+      15,
+      254,
+      46,
+      this.humanBackScore,
+      this.humanScore,
+      this.aiBackScore,
+      this.aiScore,
+      this.opponent.shortName,
+      this.pegAnim
+    );
 
     // Middle strip: Starter cut card + Pegging pile + Count
     if (this.starter && this.phase !== 'discard') {
