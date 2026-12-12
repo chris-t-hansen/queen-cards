@@ -7,51 +7,50 @@
 
 ---
 
-## Current Phase
-**Phase 0 — Project Kickoff & Creative/Technical Alignment**
+## Current Status
+**Playable v1.0 Complete — Ready for Testing in Google AI Studio & Creative Polish!**
+
+All 6 Hoyle Vol. 1 card games, the strict 320×200 16-color EGA engine, the animated Queen Crest splash screen with sparkles, 18 Queen character portraits & banter profiles, 4 custom Queen instrument suits (with detailed Aces), the Robbie Williams Joker, 9 selectable Queen card backs (including Freddie's Harlequin Bodysuit), the Queen-themed Cribbage Board, and the retro Web Audio sound engine are implemented and statically verified.
 
 ---
 
-## Summary of Decisions & Requirements
-- **Inspiration:** 1989 Sierra *Hoyle's Official Book of Games, Vol. 1* (SCI0 UI, green felt table, red/yellow trim border, top menu bar `Game / Speed / Sound`, witty opponent banter).
-- **Theme:** Loving, humorous parody of the rock band **Queen** (with special love for **Live Aid 1985**) and 1980s Sierra adventure games, as a private Christmas gift.
-- **Visual Spec (Strict):**
-  - Native framebuffer: **320×200** displayed at **4:3** aspect ratio (`image-rendering: pixelated`).
-  - Strict **16-color default EGA palette** (`#000000` through `#FFFFFF`, indices `0..15`).
-  - No colors outside the 16-color palette — use checkerboard and stipple dithering for extra shades and textures.
-- **Games Included (all 6 from Hoyle Vol. 1):**
-  1. Crazy Eights
-  2. Old Maid (featuring the Robbie Williams Joker)
-  3. Hearts
-  4. Gin Rummy
-  5. Cribbage
-  6. Klondike
-- **Card Deck:**
-  - **4 Custom Suits:** Drums, Guitars (Red Special), Bass (Fender Precision), Microphone (Freddie's half-stand mic), with detailed Aces.
-  - **Joker:** Modeled after Robbie Williams.
-  - **9 Selectable Card Backs:** Iconic Queen logos, album art parodies, and imagery (3×3 grid).
-- **Opponents:** Full **18-character roster** (9 "More-Serious" + 9 "Not-So-Serious", matching Hoyle's 3×3 + 3×3 layout) featuring Queen band members in iconic outfits across different eras.
-- **Audio:** Retro chiptune / PC Speaker & AdLib-style Web Audio SFX and Queen-parody musical stings, toggleable via the `Sound` menu.
-- **Storage Workflow:** Develop locally in `/Users/chris/Documents/Projects/Queen Cards` and sync `STATUS.md`, design docs, and milestones to Google Drive.
+## Completed Milestones
+- [x] **Phase 0:** Creative & technical alignment (18-character roster, 9 card backs, Harlequin Bodysuit back #9, Queen Crest splash with sparkles & *"A Celebration of Queen and Sierra"*, Queen-themed Cribbage Board).
+- [x] **Phase 1:** Scaffolded Google AI Studio-compatible React + TypeScript + Vite app and strict **320×200 16-color indexed EGA framebuffer** (`src/ega/palette.ts`, `src/ega/framebuffer.ts`, `src/ega/font.ts`, `src/ega/queenCrest.ts`), displayed at **4:3** with `image-rendering: pixelated` and checkerboard/stipple dithering.
+- [x] **Phase 2:** Built full card deck & renderer (`src/cards/types.ts`, `src/cards/cardRenderer.ts`):
+  - **4 Queen Instrument Suits:** Guitars (Red Special), Drums (Ludwig Kit), Microphones (Freddie's Half-Stand Mic), Bass (Fender Precision), with detailed EGA Aces & royal court cards.
+  - **Robbie Williams Joker** (also stars as the Old Maid).
+  - **9 Selectable Queen Card Backs:** Queen Crest, Live Aid '85, Bohemian Rhapsody, News of the World, Wembley '86, The Red Special, I Want to Break Free, The Miracle, and Harlequin Bodysuit.
+- [x] **Phase 3:** Built all **18 EGA-dithered character portraits** (`src/characters/portraitRenderer.ts`) and Queen/Sierra parody banter profiles (`src/characters/roster.ts`), plus Sierra SCI0 menu chrome (`src/ui/chrome.ts`) and Splash, Game/Deck Select, and Opponent Select screens (`src/ui/screens.ts`).
+- [x] **Phase 4:** Built pure Web Audio API retro **AdLib / PC Speaker** sound & music sequencer (`src/audio/soundEngine.ts`, `src/audio/tracks.ts`) with card SFX, peg clicks, *stomp-stomp-clap*, splash/victory fanfares, Robbie Williams sting, `Music: On/Off` toggle in the `Sound` menu, and **7 looping 1980s Queen chiptune soundtracks**:
+  - **Opening Credits & Game/Opponent Select:** *Don't Stop Me Now*
+  - **Crazy Eights:** *Radio Ga Ga*
+  - **Old Maid:** *I Want to Break Free*
+  - **Hearts:** *Bohemian Rhapsody*
+  - **Gin Rummy:** *Another One Bites the Dust*
+  - **Cribbage:** *You're My Best Friend*
+  - **Klondike:** *We Are the Champions*
+- [x] **Phase 5:** Implemented all **6 Hoyle Vol. 1 Card Games**:
+  - [x] **Crazy Eights** (`src/games/crazyEights.ts`)
+  - [x] **Old Maid** (`src/games/oldMaid.ts`) — featuring Robbie Williams Joker
+  - [x] **Hearts** (`src/games/hearts.ts`) — Guitars = 1pt, Queen of Microphones = 13pts
+  - [x] **Gin Rummy** (`src/games/ginRummy.ts`) — automatic optimal meld/deadwood solver
+  - [x] **Cribbage** (`src/games/cribbage.ts`) — bespoke **Royal Queen Cribbage Board**
+  - [x] **Klondike** (`src/games/klondike.ts`) — Draw-1/Draw-3 & Auto-Foundation
+- [x] **Phase 6:** Verified strict 16-color EGA compliance and import integrity across all 20 TypeScript source files; synced `STATUS.md` to Google Drive.
 
 ---
 
-## Planned Phases
-- [ ] **Phase 0:** Finalize creative design (18-character roster, 9 card backs, suit color assignments, personal Christmas touches)
-- [ ] **Phase 1:** Scaffold Google AI Studio-compatible Vite + React + TypeScript project & 320×200 indexed-color 16-EGA Canvas engine + bitmap font + SCI0 UI chrome
-- [ ] **Phase 2:** Card art engine (4 custom Queen suits, detailed Aces, court cards, Robbie Williams Joker, 9 Queen card backs)
-- [ ] **Phase 3:** 18 EGA-dithered character portraits, personalities, and Queen/Sierra parody banter system + Title/Intro, Game Select, and Opponent Select screens
-- [ ] **Phase 4:** Web Audio retro chiptune / PC Speaker & AdLib sound engine (SFX + parody stings)
-- [ ] **Phase 5:** Implement all 6 card games with AI opponents & Hoyle-style table layouts:
-  - [ ] Crazy Eights
-  - [ ] Old Maid
-  - [ ] Hearts
-  - [ ] Gin Rummy
-  - [ ] Cribbage
-  - [ ] Klondike
-- [ ] **Phase 6:** Polish, EGA palette verification, Christmas Easter eggs, playtesting, and packaging for Google AI Studio
+## Next Ideas / Polish Backlog
+- Playtest in Google AI Studio and tune portrait pixel details, card spacing, or AI difficulty.
+- Add animated Klondike cascading victory cards & extra Sierra Easter eggs (e.g., secret keyboard cheat or special Christmas dedication screen if desired).
+- Package/export zip bundle to Google Drive for easy archival.
 
 ---
 
 ## Change Log
-- **2026-12-12:** Renamed Google Drive folder from `Qween Cards` to `Queen Cards`. Captured project goals, EGA specs, target platform (Google AI Studio), roster size (18), audio plan, and initialized `STATUS.md`.
+- **2026-12-12 (Kickoff):** Renamed Google Drive folder from `Qween Cards` to `Queen Cards`. Captured project goals, EGA specs, target platform (Google AI Studio), roster size (18), audio plan, and initialized `STATUS.md`.
+- **2026-12-12 (v1.0 Implementation):** Built complete Google AI Studio-compatible React + TypeScript + Vite codebase (`20` TS/TSX modules) implementing the strict 320×200 16-color EGA engine, RLE-encoded Queen Crest splash screen with Sierra sparkles, 4 custom Queen suits + detailed Aces + Robbie Williams Joker, 9 Queen card backs (including Freddie's Harlequin Bodysuit), 18 EGA-dithered Queen character portraits + banter, Web Audio AdLib/PC Speaker synth, and all 6 Hoyle Vol. 1 card games (including the Queen-themed Cribbage Board).
+- **2026-12-12 (v1.1 Chiptune Soundtrack):** Added `src/audio/tracks.ts` and upgraded `src/audio/soundEngine.ts` with a multi-voice 1989 AdLib (Lead + Bass + Harmony + Drums) / monophonic PC Speaker sequencer playing all 7 Queen chiptune soundtracks (*Don't Stop Me Now* for title/menus, *Radio Ga Ga* for Crazy Eights, *I Want to Break Free* for Old Maid, *Bohemian Rhapsody* for Hearts, *Another One Bites the Dust* for Gin Rummy, *You're My Best Friend* for Cribbage, and *We Are the Champions* for Klondike), plus a `Music: On/Off` toggle in the `Sound` menu.
+- **2026-12-12 (v1.2 Hoyle Personalities, Skills, Rejections & Duplicate Arguments):** Added per-game 1–5 skill ratings for all 18 characters (shown in Opponent Select & wired into AI sharpness), classic Sierra Hoyle speech bubbles (`drawSpeechBubble` in `src/ui/chrome.ts`), angry/hurt/shocked EGA facial expressions (`src/characters/portraitRenderer.ts`) with indignant quips when a selected character is unselected or bumped, and an in-game pause banter scheduler (`buildIdleBanterSequence`) where multiple versions of Freddie, Brian, Roger, or John at the same table bicker back-and-forth over who is the most authentic!
+- **2026-12-12 (v1.3 Skill AI Complete & Old Maid Cleanup):** Wired per-game skill levels into **Gin Rummy** (discard pickup evaluation, deadwood optimization vs. occasional novice blunders, and knock threshold) and **Cribbage** (15-subset optimal crib discarding + defensive crib avoidance + pegging trap avoidance for Masters vs. casual plays for Novices). Removed skill ratings from **Old Maid** (pure luck) in `src/characters/roster.ts` and `src/ui/screens.ts`.
