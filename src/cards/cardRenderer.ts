@@ -74,17 +74,18 @@ const SUIT_ICON_GRIDS: Record<Suit, string[]> = {
     '.RRRRRRR.',
     '..RRRRR..',
   ],
-  // Freddie Mercury's ball mic: bold black-outlined grille with center band & tapered handle
+  // Classic U-yoke stage microphone on a stand: ribbed silver capsule,
+  // U-shaped cradle with 1px air gap, slim stem, and flat weighted base
   microphones: [
-    '..KKKKK..',
-    '.KWGGGDK.',
-    '.KGGDDDK.',
+    '...KKK...',
+    '..KWGDK..',
+    '..KDKDK..',
+    'K.KGGDK.K',
+    'K..KKK..K',
     '.KKKKKKK.',
-    '..KDDDK..',
-    '...KKK...',
-    '...KDK...',
-    '...KKK...',
     '....K....',
+    '....K....',
+    '..KKKKK..',
   ],
   // John Deacon's Fender P-Bass: upright (|), asymmetric headstock, black body + white pickguard
   bass: [
@@ -125,12 +126,12 @@ const SUIT_PIP_GRIDS: Record<Suit, string[]> = {
   ],
   microphones: [
     '..KKK..',
-    '.KWGDK.',
+    '..KWK..',
+    'K.KGK.K',
+    'K.KKK.K',
     '.KKKKK.',
-    '.KDDDK.',
-    '..KKK..',
-    '..KDK..',
     '...K...',
+    '.KKKKK.',
   ],
   bass: [
     'KK.....',
