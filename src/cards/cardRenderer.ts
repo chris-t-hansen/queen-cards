@@ -519,36 +519,135 @@ export function drawCardBack(
       break;
     }
     case 1: {
-      // 2. Live Aid '85: Wembley twin towers, sun, and a clapping sea
-      const horizon = iy + ih - 11;
-      buf.fillRect(ix, iy, iw, horizon - iy, EGA.BLUE);
-      // Small ordered-dither glow band at the horizon (deliberate, Sierra-style)
-      buf.ditherRect(ix, horizon - 3, iw, 3, EGA.BLUE, EGA.BRIGHT_BLUE, 'hstripe');
-      // Sun centered above the towers, with clean rays
-      buf.fillCircle(cx, iy + 6, 3, EGA.BRIGHT_YELLOW);
-      buf.setPixel(cx - 6, iy + 3, EGA.BRIGHT_YELLOW);
-      buf.setPixel(cx + 6, iy + 3, EGA.BRIGHT_YELLOW);
-      buf.setPixel(cx - 5, iy + 9, EGA.BRIGHT_YELLOW);
-      buf.setPixel(cx + 5, iy + 9, EGA.BRIGHT_YELLOW);
-      // Wembley twin towers flanking the sun
-      const twY = iy + 12;
-      for (const dx of [-8, 4]) {
-        const tx = cx + dx;
-        buf.fillRect(tx, twY, 4, horizon - twY, EGA.BRIGHT_WHITE);
-        buf.strokeRect(tx, twY, 4, horizon - twY, EGA.BLACK);
-        buf.fillRect(tx + 1, twY - 4, 1, 4, EGA.BLACK);
-        buf.fillRect(tx + 2, twY - 4, 2, 2, EGA.BRIGHT_RED);
+      // 2. Live Aid '85: the iconic rear-stage view of Freddie Mercury
+      // facing 72,000 fans at Wembley Stadium — white racerback tank top,
+      // studded belt, black armband, light-wash jeans, and raised fist
+      // beneath the stadium roof and stage spotlight.
+
+      // --- Background: dusk sky, Wembley roof, spotlight flare & crowd sea ---
+      buf.fillRect(ix, iy, iw, ih, EGA.BLACK);
+
+      // Subtle dusk sky strip at top-right + dark stadium roof canopy
+      buf.fillRect(ix + (iw >> 1), iy, iw - (iw >> 1), 2, EGA.LIGHT_GRAY);
+      buf.hLine(ix, iy + 2, iw, EGA.DARK_GRAY);
+      buf.hLine(ix, iy + 3, iw, EGA.BLACK);
+
+      // Tiny stadium roof lights along the upper canopy
+      for (let lx = 6; lx < iw - 2; lx += 5) {
+        buf.setPixel(ix + lx, iy + 3, EGA.LIGHT_GRAY);
       }
-      // Green field
-      buf.fillRect(ix, horizon, iw, ih - (horizon - iy), EGA.GREEN);
-      // Solid black crowd silhouette: bobbing heads + clapping hands
-      buf.fillRect(ix, iy + ih - 7, iw, 7, EGA.BLACK);
-      let alternate = false;
-      for (let px = ix + 1; px < ix + iw - 1; px += 3) {
-        buf.vLine(px, iy + ih - 9, 2, EGA.BLACK);
-        if (alternate) buf.setPixel(px, iy + ih - 10, EGA.BLACK);
-        buf.setPixel(px + 1, iy + ih - 10, EGA.BRIGHT_WHITE);
-        alternate = !alternate;
+
+      // Blue/white Wembley stage spotlight flare in the upper-left corner
+      buf.fillCircle(ix + 5, iy + 2, 3, EGA.BLUE);
+      buf.fillRect(ix + 4, iy + 1, 3, 2, EGA.BRIGHT_BLUE);
+      buf.setPixel(ix + 5, iy + 1, EGA.BRIGHT_WHITE);
+
+      // Textured sea of 72,000 fans (warm brown/gray/red EGA stipple)
+      for (let py = 5; py < ih; py++) {
+        for (let px = 0; px < iw; px++) {
+          const hash = (px * 13 + py * 7 + (px ^ py)) % 11;
+          if (py < 9) {
+            // Distant upper-tier crowd in shadow
+            if ((px + py) % 2 === 0) {
+              buf.setPixel(ix + px, iy + py, hash < 3 ? EGA.BLUE : EGA.DARK_GRAY);
+            }
+          } else {
+            // Dense Wembley pitch crowd
+            if (hash === 0 || hash === 4) {
+              buf.setPixel(ix + px, iy + py, EGA.BROWN);
+            } else if (hash === 2 || hash === 7) {
+              buf.setPixel(ix + px, iy + py, EGA.DARK_GRAY);
+            } else if (hash === 5 && py > 12) {
+              buf.setPixel(ix + px, iy + py, EGA.RED);
+            } else if (hash === 9 && py > 15) {
+              buf.setPixel(ix + px, iy + py, EGA.LIGHT_GRAY);
+            }
+          }
+        }
+      }
+
+      // Tiny Brazilian flag Easter egg in the left-side crowd (from the real footage!)
+      if (iw >= 24 && ih >= 24) {
+        buf.fillRect(ix + 3, iy + 16, 3, 2, EGA.GREEN);
+        buf.setPixel(ix + 4, iy + 16, EGA.BRIGHT_YELLOW);
+      }
+
+      // Angled white/gray stage lip along the bottom-left foreground
+      for (let px = 0; px < Math.min(13, iw); px++) {
+        const lipY = ih - 4 + Math.floor(px / 4);
+        if (lipY < ih) {
+          buf.setPixel(ix + px, iy + lipY, EGA.DARK_GRAY);
+          for (let fy = lipY + 1; fy < ih; fy++) {
+            buf.setPixel(ix + px, iy + fy, EGA.LIGHT_GRAY);
+          }
+        }
+      }
+
+      // --- Hand-sculpted 28x34 EGA sprite of Freddie at Live Aid '85 ---
+      const LIVEAID_COLORS: Record<string, EgaColor> = {
+        K: EGA.BLACK,
+        D: EGA.DARK_GRAY,
+        W: EGA.BRIGHT_WHITE,
+        G: EGA.LIGHT_GRAY,
+        r: EGA.BRIGHT_RED,
+        R: EGA.RED,
+        O: EGA.BROWN,
+        c: EGA.BRIGHT_CYAN,
+        C: EGA.CYAN,
+      };
+
+      const freddieLiveAid = [
+        '............................', // 00
+        '.....................KKK....', // 01 raised right fist top
+        '..........KKKK......KrrRK...', // 02 head top + fist
+        '.........KDDKKK.....KrrOK...', // 03 hair crown + wrist
+        '.........KKKKKK....KrrRK....', // 04 back of head + forearm
+        '.........KKKKKrK..KrrRK.....', // 05 head + turned cheek + forearm
+        '.........KKKKrGK.KrrRK......', // 06 ear/mic glint + elbow
+        '..........KKrrK.KrrRK.......', // 07 neck + upper arm
+        '........KKrrKWWKKWKK........', // 08 shoulders + black studded armband
+        '.......KrrRrKWWWKrrRK.......', // 09 racerback cutouts + shoulders
+        '......KrRRrKWWWWKrRK........', // 10 left arm + racerback + right arm
+        '......KrRRrKWWWWKrK.........', // 11 left arm + white tank widens
+        '......KrRKKWWWWWWKK.........', // 12 white tank back
+        '.......KK.KWWWWWWGK.........', // 13
+        '..........KWWWWWWGK.........', // 14
+        '..........KWWWWWWGK.........', // 15
+        '..........KWWWWWWGK.........', // 16
+        '..........KGGWWWWGK.........', // 17 subtle tuck shadow
+        '..........KWKWKWKWK.........', // 18 iconic studded belt
+        '..........KccCcCccK.........', // 19 light-wash jeans waistband
+        '.........KcccCccccGK........', // 20 hips
+        '.........KcccCcGOGcK........', // 21 right back pocket patch
+        '.........KcccCccCGcK........', // 22 seat of jeans
+        '.........KcccCccccGK........', // 23
+        '.........KcccKCcccGK........', // 24 legs split
+        '........KcccGK.KcccGK.......', // 25 wide power stance
+        '........KcccGK.KcccGK.......', // 26
+        '.......KcccGK...KcccGK......', // 27
+        '.......KcccGK...KcccGK......', // 28
+        '......KcccGK.....KcccGK.....', // 29
+        '......KcccGK.....KcccGK.....', // 30
+        '.....KcccGK.......KcccGK....', // 31
+        '.....KcccGK.......KcccGK....', // 32
+        '....KcccGK.........KcccGK...', // 33 exits cleanly at bottom frame
+      ];
+
+      // Anchor Freddie to the bottom edge so his stance exits the frame naturally
+      const ox = ix + ((iw - 28) >> 1);
+      const oy = iy + ih - freddieLiveAid.length;
+      for (let row = 0; row < freddieLiveAid.length; row++) {
+        const py = oy + row;
+        if (py < iy || py >= iy + ih) continue;
+        const line = freddieLiveAid[row];
+        for (let col = 0; col < line.length; col++) {
+          const px = ox + col;
+          if (px < ix || px >= ix + iw) continue;
+          const c = LIVEAID_COLORS[line[col]];
+          if (c !== undefined) {
+            buf.setPixel(px, py, c);
+          }
+        }
       }
       break;
     }
