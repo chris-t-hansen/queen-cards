@@ -849,107 +849,135 @@ export function drawCardBack(
       break;
     }
     case 7: {
-      // 8. Fat Bottom Girls: the single-cover cyclist framed waist-down -
-      // pink bikini briefs at the top of the card, her legs and a simple
-      // bicycle (black saddle, chrome seat post, rear wheel, crank and
-      // pedals) through the middle, and black-striped white
-      // socks with dark shoes at the bottom of her legs. Plain white
-      // sleeve-photo field with a light floor band.
+      // 8. Fat Bottom Girls: the single-cover cyclist seen from behind -
+      // bare lower back at the top, pink bikini briefs sitting over her
+      // hips and upper thighs, black bicycle saddle tucked underneath,
+      // narrow edge-on rear wheel/frame between her legs, and offset
+      // striped white socks, dark shoes, and pedals showing her pedaling.
       buf.fillRect(ix, iy, iw, ih, EGA.BRIGHT_WHITE);
-      // --- Light floor band along the bottom ---
-      buf.fillRect(ix, iy + ih - 3, iw, 3, EGA.LIGHT_GRAY);
-      buf.hLine(ix, iy + ih - 3, iw, EGA.BLACK);
-      // --- The bicycle, seen from behind (drawn first, behind the legs) ---
-      // Rear wheel: 2px black tire, chrome rim ring, open white interior
-      // with crossed spokes - all legible in the window between her legs.
-      const hubY = iy + ih - 11;
-      buf.fillCircle(cx, hubY, 7, EGA.BLACK);
-      buf.fillCircle(cx, hubY, 5, EGA.LIGHT_GRAY);
-      buf.fillCircle(cx, hubY, 4, EGA.BRIGHT_WHITE);
-      buf.line(cx - 3, hubY - 3, cx + 3, hubY + 3, EGA.DARK_GRAY);
-      buf.line(cx + 3, hubY - 3, cx - 3, hubY + 3, EGA.DARK_GRAY);
-      buf.fillCircle(cx, hubY, 1, EGA.DARK_GRAY);
-      buf.setPixel(cx, hubY, EGA.BLACK);
-      // Short crank arms angled out from the hub toward her feet
-      buf.line(cx - 2, hubY + 1, cx - 4, hubY + 3, EGA.BLACK);
-      buf.line(cx + 2, hubY + 1, cx + 4, hubY + 3, EGA.BLACK);
-      // (The saddle + seat post are drawn after the legs, in the window
-      // between them - see below.)
-      // --- Her legs (salmon skin, black keylines, red cel shade),
-      // splaying out from the brief hem down to the socks ---
-      const sockTop = iy + ih - 13;
-      const legTop = iy + 12;
-      for (let ly = legTop; ly <= sockTop - 1; ly++) {
-        const t = (ly - legTop) / Math.max(1, sockTop - 1 - legTop);
-        // [outer dx, inner dx] from upper thigh down to the ankle
-        let lo = -9, hi = -4; // upper thigh (extra-wide - it IS Fat Bottom Girls)
-        if (t >= 0.15) { lo = -8; hi = -4; } // full thigh
-        if (t >= 0.25) { lo = -8; hi = -5; } // lower thigh
-        if (t >= 0.45) { lo = -7; hi = -5; } // knee
-        if (t >= 0.65) { lo = -8; hi = -6; } // calf, angling outward
-        if (t >= 0.8) { lo = -9; hi = -7; } // ankle above the sock
-        const segs: Array<[number, number]> = [
-          [lo, hi],
-          [-hi, -lo],
-        ];
-        for (const [o, i] of segs) {
-          buf.hLine(cx + o - 1, ly, i - o + 3, EGA.BLACK);
-          buf.hLine(cx + o, ly, i - o + 1, EGA.BRIGHT_RED);
-          buf.setPixel(cx + o, ly, EGA.RED); // cel shade down the left
-          if (i - o + 1 >= 4) buf.setPixel(cx + i, ly, EGA.BRIGHT_WHITE); // sheen
+      // Subtle floor band along the bottom edge
+      buf.fillRect(ix, iy + ih - 2, iw, 2, EGA.LIGHT_GRAY);
+      // --- Narrow bicycle frame & edge-on rear wheel (behind legs/saddle) ---
+      // Chrome seat stays hugging the wheel (total width 5px: cx-2 .. cx+2)
+      buf.vLine(cx - 2, iy + 19, 16, EGA.LIGHT_GRAY);
+      buf.vLine(cx + 2, iy + 19, 16, EGA.LIGHT_GRAY);
+      // Narrow vertical black rear tire running down to the bottom edge
+      buf.vLine(cx - 1, iy + 21, ih - 21, EGA.DARK_GRAY);
+      buf.vLine(cx, iy + 21, ih - 21, EGA.BLACK);
+      buf.vLine(cx + 1, iy + 21, ih - 21, EGA.BLACK);
+      // Rear axle / bottom-bracket hub detail
+      buf.fillRect(cx - 2, iy + 34, 5, 2, EGA.DARK_GRAY);
+      buf.setPixel(cx, iy + 34, EGA.LIGHT_GRAY);
+      // Offset crank arms angling from hub to each pedal (left lower, right higher)
+      buf.line(cx - 2, iy + 35, cx - 5, iy + 37, EGA.BLACK);
+      buf.line(cx + 2, iy + 35, cx + 5, iy + 33, EGA.BLACK);
+      // --- Bare lower back above the bikini (iy + 0 .. iy + 7) ---
+      const backHalfWidths = [5, 6, 7, 8, 8, 9, 9, 9];
+      for (let row = 0; row < backHalfWidths.length; row++) {
+        const by = iy + row;
+        const hw = backHalfWidths[row];
+        buf.hLine(cx - hw - 1, by, hw * 2 + 3, EGA.BLACK);
+        buf.hLine(cx - hw, by, hw * 2 + 1, EGA.BRIGHT_RED);
+        buf.hLine(cx - hw, by, 2, EGA.RED); // left cel shade
+        buf.setPixel(cx + hw, by, EGA.RED); // right edge shade
+        if (row >= 4) {
+          // Subtle lower-back spine / upper cleft dimple
+          buf.setPixel(cx, by, row === 7 ? EGA.BLACK : EGA.RED);
         }
       }
-      // --- The saddle sits just below the brief with a small white gap
-      // so it never merges into the bikini: a narrow nose row, a wider
-      // body band, then the chrome seat post down toward the tire. ---
-      buf.hLine(cx - 3, iy + 15, 7, EGA.BLACK); // saddle nose
-      buf.fillRect(cx - 4, iy + 16, 9, 2, EGA.BLACK); // saddle body
-      buf.fillRect(cx - 1, iy + 18, 2, 3, EGA.DARK_GRAY); // seat post
-      // --- White socks with two black stripes (bottom of her legs) ---
-      for (const sxDx of [-10, 5]) {
-        buf.strokeRect(cx + sxDx, sockTop - 1, 6, 7, EGA.BLACK);
-        buf.fillRect(cx + sxDx + 1, sockTop, 4, 5, EGA.BRIGHT_WHITE);
-        buf.hLine(cx + sxDx + 1, sockTop + 1, 4, EGA.BLACK);
-        buf.hLine(cx + sxDx + 1, sockTop + 3, 4, EGA.BLACK);
+      // --- Legs (drawn from iy + 9 underneath the bikini so there is no gap) ---
+      // Left leg extends lower (downstroke); right leg is raised 4px (upstroke)
+      const leftSockTop = iy + 29;
+      const rightSockTop = iy + 25;
+
+      const drawLegRow = (ly: number, o: number, i: number) => {
+        buf.hLine(cx + o - 1, ly, i - o + 3, EGA.BLACK);
+        buf.hLine(cx + o, ly, i - o + 1, EGA.BRIGHT_RED);
+        buf.setPixel(cx + o, ly, EGA.RED); // cel shade
+        if (i - o + 1 >= 4) buf.setPixel(cx + i, ly, EGA.BRIGHT_WHITE); // highlight
+      };
+      // Left leg (iy + 9 .. leftSockTop - 1)
+      for (let ly = iy + 9; ly < leftSockTop; ly++) {
+        const dy = ly - iy;
+        let lo = -9, hi = -4; // upper thigh tucked seamlessly under bikini
+        if (dy >= 15) { lo = -8; hi = -4; } // mid thigh
+        if (dy >= 19) { lo = -8; hi = -5; } // knee
+        if (dy >= 22) { lo = -8; hi = -5; } // upper calf
+        if (dy >= 26) { lo = -9; hi = -6; } // lower calf / ankle into sock
+        drawLegRow(ly, lo, hi);
       }
-      // --- Dark leather shoes with black soles, toes out on the pedals ---
-      const shoeY = sockTop + 5;
-      const pedalY = shoeY + 3;
-      buf.fillRect(cx - 11, shoeY, 6, 3, EGA.BROWN);
-      buf.fillRect(cx + 6, shoeY, 6, 3, EGA.BROWN);
-      buf.hLine(cx - 11, shoeY + 2, 6, EGA.BLACK); // soles
-      buf.hLine(cx + 6, shoeY + 2, 6, EGA.BLACK);
-      buf.setPixel(cx - 12, shoeY + 1, EGA.BROWN); // toe caps
-      buf.setPixel(cx - 12, shoeY + 2, EGA.BROWN);
-      buf.setPixel(cx + 12, shoeY + 1, EGA.BROWN);
-      buf.setPixel(cx + 12, shoeY + 2, EGA.BROWN);
-      // Gray metal pedals: a slab under each forefoot, poking past the toe
-      buf.fillRect(cx - 12, pedalY, 2, 2, EGA.DARK_GRAY);
-      buf.fillRect(cx + 11, pedalY, 2, 2, EGA.DARK_GRAY);
-      buf.fillRect(cx - 10, pedalY, 4, 2, EGA.DARK_GRAY);
-      buf.fillRect(cx + 7, pedalY, 4, 2, EGA.DARK_GRAY);
-      // --- The pink bikini briefs, riding at the top of the card ---
+      // Right leg (iy + 9 .. rightSockTop - 1, raised 4px higher)
+      for (let ly = iy + 9; ly < rightSockTop; ly++) {
+        const dy = ly - iy;
+        let lo = 4, hi = 9; // upper thigh tucked seamlessly under bikini
+        if (dy >= 15) { lo = 4; hi = 8; } // mid thigh
+        if (dy >= 19) { lo = 5; hi = 8; } // knee
+        if (dy >= 22) { lo = 6; hi = 9; } // calf into raised right sock
+        drawLegRow(ly, lo, hi);
+      }
+      // --- Pink bikini bottom (lowered to iy + 8 .. iy + 15, drawn over thighs) ---
       const briefRows: Array<[number, number]> = [
-        [3, 6], // waistband
-        [4, 7],
-        [5, 8], // fullest cut over the hips
-        [6, 8],
-        [7, 8],
-        [8, 8],
-        [9, 7],
-        [10, 6],
-        [11, 5], // hem tapering in toward the legs
-        [12, 4], // crotch hem
+        [9, 9],  // waistband / fullest hip width
+        [10, 9],
+        [11, 8], // leg opening starts curving inward over the thighs
+        [12, 7],
+        [13, 6],
+        [14, 4], // lower briefs meeting the saddle
       ];
-      buf.hLine(cx - 7, iy + 2, 15, EGA.BLACK); // top cap
+      buf.hLine(cx - 10, iy + 8, 21, EGA.BLACK); // top waistband keyline
       for (const [by, hw] of briefRows) {
-        buf.hLine(cx - hw - 1, iy + by, hw * 2 + 3, EGA.BLACK); // keyline
+        buf.hLine(cx - hw - 1, iy + by, hw * 2 + 3, EGA.BLACK);
         buf.hLine(cx - hw, iy + by, hw * 2 + 1, EGA.BRIGHT_MAGENTA);
         buf.hLine(cx - hw, iy + by, Math.min(3, hw), EGA.MAGENTA); // left shade
       }
-      buf.hLine(cx - 4, iy + 12, 9, EGA.MAGENTA); // shadow row under the seat
-      buf.hLine(cx - 5, iy + 13, 11, EGA.BLACK); // bottom hem cap
-      buf.vLine(cx, iy + 4, 8, EGA.BLACK); // center rear seam
+      buf.hLine(cx - 4, iy + 14, 9, EGA.MAGENTA); // underside shadow
+      buf.hLine(cx - 4, iy + 15, 9, EGA.BLACK); // bottom hem keyline
+      buf.vLine(cx, iy + 10, 4, EGA.MAGENTA); // subtle center seam
+      // --- Black bicycle saddle tucked directly under the pink bikini ---
+      buf.hLine(cx - 2, iy + 14, 5, EGA.BLACK); // rounded top edge under briefs
+      buf.fillRect(cx - 3, iy + 15, 7, 2, EGA.BLACK); // main saddle cushion
+      buf.hLine(cx - 1, iy + 16, 3, EGA.DARK_GRAY); // saddle contour highlight
+      buf.hLine(cx - 2, iy + 17, 5, EGA.BLACK); // saddle base
+      buf.setPixel(cx, iy + 17, EGA.LIGHT_GRAY); // chrome saddle clamp
+      // Chrome seat post connecting saddle to the frame
+      buf.vLine(cx - 1, iy + 18, 3, EGA.DARK_GRAY);
+      buf.vLine(cx, iy + 18, 3, EGA.LIGHT_GRAY);
+      buf.vLine(cx + 1, iy + 18, 3, EGA.DARK_GRAY);
+      // --- Offset white socks with two black stripes ---
+      // Left sock (lower: iy + 29 .. iy + 33)
+      buf.strokeRect(cx - 10, leftSockTop - 1, 6, 6, EGA.BLACK);
+      buf.fillRect(cx - 9, leftSockTop, 4, 4, EGA.BRIGHT_WHITE);
+      buf.hLine(cx - 9, leftSockTop + 1, 4, EGA.BLACK);
+      buf.hLine(cx - 9, leftSockTop + 3, 4, EGA.BLACK);
+      // Right sock (higher by 4px: iy + 25 .. iy + 29)
+      buf.strokeRect(cx + 5, rightSockTop - 1, 6, 6, EGA.BLACK);
+      buf.fillRect(cx + 6, rightSockTop, 4, 4, EGA.BRIGHT_WHITE);
+      buf.hLine(cx + 6, rightSockTop + 1, 4, EGA.BLACK);
+      buf.hLine(cx + 6, rightSockTop + 3, 4, EGA.BLACK);
+      // --- Dark shoes on the pedals (right shoe 4px higher than left) ---
+      const leftShoeY = leftSockTop + 5;   // iy + 34
+      const rightShoeY = rightSockTop + 5; // iy + 30
+      // Left shoe
+      buf.fillRect(cx - 11, leftShoeY, 6, 3, EGA.BLACK);
+      buf.hLine(cx - 10, leftShoeY, 4, EGA.DARK_GRAY);
+      buf.setPixel(cx - 9, leftShoeY + 1, EGA.BRIGHT_WHITE); // sneaker lace glint
+      // Right shoe
+      buf.fillRect(cx + 5, rightShoeY, 6, 3, EGA.BLACK);
+      buf.hLine(cx + 6, rightShoeY, 4, EGA.DARK_GRAY);
+      buf.setPixel(cx + 8, rightShoeY + 1, EGA.BRIGHT_WHITE); // sneaker lace glint
+      // --- Clear metal pedals directly beneath each shoe ---
+      const leftPedalY = leftShoeY + 3;   // iy + 37
+      const rightPedalY = rightShoeY + 3; // iy + 33
+      // Left pedal (under left shoe, extending past toe)
+      buf.hLine(cx - 12, leftPedalY, 8, EGA.LIGHT_GRAY);
+      buf.hLine(cx - 12, leftPedalY + 1, 8, EGA.BLACK);
+      buf.setPixel(cx - 12, leftPedalY, EGA.DARK_GRAY);
+      buf.setPixel(cx - 5, leftPedalY, EGA.DARK_GRAY);
+      // Right pedal (under raised right shoe, extending past toe)
+      buf.hLine(cx + 5, rightPedalY, 8, EGA.LIGHT_GRAY);
+      buf.hLine(cx + 5, rightPedalY + 1, 8, EGA.BLACK);
+      buf.setPixel(cx + 5, rightPedalY, EGA.DARK_GRAY);
+      buf.setPixel(cx + 12, rightPedalY, EGA.DARK_GRAY);
       break;
     }
     case 8: {
