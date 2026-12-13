@@ -521,62 +521,79 @@ export function drawCardBack(
     case 1: {
       // 2. Live Aid '85: the iconic rear-stage view of Freddie Mercury
       // facing 72,000 fans at Wembley Stadium — white racerback tank top,
-      // studded belt, black armband, light-wash jeans, and raised fist
-      // beneath the stadium roof and stage spotlight.
+      // studded belt, black armband, light-wash jeans, and raised fist.
+      // Soft light-gray upper stadium haze gives crisp contrast behind
+      // his black hair and shoulders.
 
-      // --- Background: dusk sky, Wembley roof, spotlight flare & crowd sea ---
-      buf.fillRect(ix, iy, iw, ih, EGA.BLACK);
+      // Anchor sprite to the bottom of the inner frame
+      const spriteH = 34;
+      const ox = ix + ((iw - 28) >> 1);
+      const oy = iy + ih - spriteH;
+      // Keep the light hazy stadium band behind Freddie's head & upper shoulders
+      const hazeBottom = Math.max(12, oy - iy + 12);
 
-      // Subtle dusk sky strip at top-right + dark stadium roof canopy
-      buf.fillRect(ix + (iw >> 1), iy, iw - (iw >> 1), 2, EGA.LIGHT_GRAY);
+      // --- Background: Wembley roof, soft gray haze, calmer lower crowd ---
+      buf.fillRect(ix, iy, iw, ih, EGA.DARK_GRAY);
+
+      // Dusk sky + dark stadium roof canopy at top
+      buf.fillRect(ix, iy, iw, 2, EGA.LIGHT_GRAY);
       buf.hLine(ix, iy + 2, iw, EGA.DARK_GRAY);
       buf.hLine(ix, iy + 3, iw, EGA.BLACK);
-
-      // Tiny stadium roof lights along the upper canopy
-      for (let lx = 6; lx < iw - 2; lx += 5) {
+      for (let lx = 8; lx < iw - 2; lx += 5) {
         buf.setPixel(ix + lx, iy + 3, EGA.LIGHT_GRAY);
       }
 
-      // Blue/white Wembley stage spotlight flare in the upper-left corner
-      buf.fillCircle(ix + 5, iy + 2, 3, EGA.BLUE);
-      buf.fillRect(ix + 4, iy + 1, 3, 2, EGA.BRIGHT_BLUE);
-      buf.setPixel(ix + 5, iy + 1, EGA.BRIGHT_WHITE);
-
-      // Textured sea of 72,000 fans (warm brown/gray/red EGA stipple)
-      for (let py = 5; py < ih; py++) {
+      // Soft light-gray upper-tier haze behind Freddie's head & shoulders
+      for (let py = 4; py <= hazeBottom && py < ih; py++) {
         for (let px = 0; px < iw; px++) {
-          const hash = (px * 13 + py * 7 + (px ^ py)) % 11;
-          if (py < 9) {
-            // Distant upper-tier crowd in shadow
-            if ((px + py) % 2 === 0) {
-              buf.setPixel(ix + px, iy + py, hash < 3 ? EGA.BLUE : EGA.DARK_GRAY);
-            }
+          if (py >= hazeBottom - 1) {
+            // Smooth checkerboard blend from upper haze into lower crowd
+            buf.setPixel(
+              ix + px,
+              iy + py,
+              (px + py) % 2 === 0 ? EGA.LIGHT_GRAY : EGA.DARK_GRAY
+            );
+          } else if ((py === 6 || py === 9) && px % 3 === 0) {
+            // Subtle distant stadium tier hints
+            buf.setPixel(ix + px, iy + py, EGA.DARK_GRAY);
           } else {
-            // Dense Wembley pitch crowd
-            if (hash === 0 || hash === 4) {
-              buf.setPixel(ix + px, iy + py, EGA.BROWN);
-            } else if (hash === 2 || hash === 7) {
-              buf.setPixel(ix + px, iy + py, EGA.DARK_GRAY);
-            } else if (hash === 5 && py > 12) {
-              buf.setPixel(ix + px, iy + py, EGA.RED);
-            } else if (hash === 9 && py > 15) {
-              buf.setPixel(ix + px, iy + py, EGA.LIGHT_GRAY);
-            }
+            buf.setPixel(ix + px, iy + py, EGA.LIGHT_GRAY);
           }
         }
       }
 
-      // Tiny Brazilian flag Easter egg in the left-side crowd (from the real footage!)
-      if (iw >= 24 && ih >= 24) {
-        buf.fillRect(ix + 3, iy + 16, 3, 2, EGA.GREEN);
-        buf.setPixel(ix + 4, iy + 16, EGA.BRIGHT_YELLOW);
+      // Compact blue/white Wembley spotlight flare (clamped inside the frame)
+      buf.fillRect(ix + 2, iy + 1, 5, 3, EGA.BLUE);
+      buf.fillRect(ix + 3, iy + 1, 3, 2, EGA.BRIGHT_BLUE);
+      buf.setPixel(ix + 4, iy + 1, EGA.BRIGHT_WHITE);
+      buf.setPixel(ix + 4, iy + 4, EGA.BLUE);
+
+      // Calmer lower Wembley crowd on DARK_GRAY base (no red confetti competing with skin)
+      for (let py = hazeBottom + 1; py < ih; py++) {
+        for (let px = 0; px < iw; px++) {
+          const hash = (px * 13 + py * 7 + (px ^ py)) % 11;
+          if (hash === 0 || hash === 4) {
+            buf.setPixel(ix + px, iy + py, EGA.BROWN);
+          } else if (hash === 2 || hash === 6 || hash === 9) {
+            buf.setPixel(ix + px, iy + py, EGA.BLACK);
+          } else if (hash === 7 && py > hazeBottom + 3) {
+            buf.setPixel(ix + px, iy + py, EGA.LIGHT_GRAY);
+          }
+        }
+      }
+
+      // Tiny Brazilian flag Easter egg in the left-side crowd
+      const flagY = Math.min(ih - 8, hazeBottom + 4);
+      if (iw >= 24 && flagY > hazeBottom) {
+        buf.fillRect(ix + 2, iy + flagY, 3, 2, EGA.GREEN);
+        buf.setPixel(ix + 3, iy + flagY, EGA.BRIGHT_YELLOW);
       }
 
       // Angled white/gray stage lip along the bottom-left foreground
-      for (let px = 0; px < Math.min(13, iw); px++) {
+      for (let px = 0; px < Math.min(12, iw); px++) {
         const lipY = ih - 4 + Math.floor(px / 4);
         if (lipY < ih) {
-          buf.setPixel(ix + px, iy + lipY, EGA.DARK_GRAY);
+          buf.setPixel(ix + px, iy + lipY, EGA.BLACK);
           for (let fy = lipY + 1; fy < ih; fy++) {
             buf.setPixel(ix + px, iy + fy, EGA.LIGHT_GRAY);
           }
@@ -598,19 +615,19 @@ export function drawCardBack(
 
       const freddieLiveAid = [
         '............................', // 00
-        '.....................KKK....', // 01 raised right fist top
-        '..........KKKK......KrrRK...', // 02 head top + fist
-        '.........KDDKKK.....KrrOK...', // 03 hair crown + wrist
-        '.........KKKKKK....KrrRK....', // 04 back of head + forearm
-        '.........KKKKKrK..KrrRK.....', // 05 head + turned cheek + forearm
-        '.........KKKKrGK.KrrRK......', // 06 ear/mic glint + elbow
-        '..........KKrrK.KrrRK.......', // 07 neck + upper arm
-        '........KKrrKWWKKWKK........', // 08 shoulders + black studded armband
-        '.......KrrRrKWWWKrrRK.......', // 09 racerback cutouts + shoulders
-        '......KrRRrKWWWWKrRK........', // 10 left arm + racerback + right arm
-        '......KrRRrKWWWWKrK.........', // 11 left arm + white tank widens
-        '......KrRKKWWWWWWKK.........', // 12 white tank back
-        '.......KK.KWWWWWWGK.........', // 13
+        '......................KKK...', // 01 raised right fist top
+        '............KKKK.....KrrRK..', // 02 head crown + fist
+        '...........KKDDKK....KrrOK..', // 03 hair sheen + wrist
+        '...........KKKKKK...KrrRK...', // 04 back of head + forearm
+        '...........KKKKKrK.KrrRK....', // 05 head + profile + gap + forearm
+        '...........KKKKrGK.KrrK.....', // 06 ear/mic glint + elbow
+        '............KKrrK.KrrK......', // 07 neck + upper arm
+        '.........KKrrKWWKKWK........', // 08 shoulders + black studded armband
+        '........KrrrKWWWKrrrK.......', // 09 racerback cutouts + lit shoulders
+        '.......KrrRKWWWWKrrRK.......', // 10 left deltoid + racerback + right arm
+        '.......KrrKWWWWWWKrK........', // 11 left arm + white tank widens
+        '.......KrKKWWWWWWKK.........', // 12 white tank back
+        '........KKKWWWWWWGK.........', // 13
         '..........KWWWWWWGK.........', // 14
         '..........KWWWWWWGK.........', // 15
         '..........KWWWWWWGK.........', // 16
@@ -633,9 +650,6 @@ export function drawCardBack(
         '....KcccGK.........KcccGK...', // 33 exits cleanly at bottom frame
       ];
 
-      // Anchor Freddie to the bottom edge so his stance exits the frame naturally
-      const ox = ix + ((iw - 28) >> 1);
-      const oy = iy + ih - freddieLiveAid.length;
       for (let row = 0; row < freddieLiveAid.length; row++) {
         const py = oy + row;
         if (py < iy || py >= iy + ih) continue;
