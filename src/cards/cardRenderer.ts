@@ -1,211 +1,295 @@
 import { EgaBuffer } from '../ega/framebuffer';
 import { drawText } from '../ega/font';
 import { EGA, EgaColor } from '../ega/palette';
-import { drawQueenCrest } from '../ega/queenCrest';
 import { Card, CardBackId, isRedSuit, rankLabel, Suit } from './types';
 
 export const CARD_W = 34;
 export const CARD_H = 46;
 
 /**
- * Draw a crisp 7x7 mini suit icon representing each Queen instrument:
- * - guitars: Brian May's Red Special (Red)
- * - drums: Roger Taylor's Ludwig Drum & sticks (Red)
- * - microphones: Freddie Mercury's Half-Stand Mic (Black)
- * - bass: John Deacon's Fender Precision Bass (Black)
+ * Pixel-grid blitter: draws character-coded art so every instrument suit
+ * is hand-placed, bold, and readable at EGA resolution (no noise dithering).
+ * Legend: K=black R=red r=bright red W=white G=light gray D=dark gray
+ *          B=brown Y=bright yellow M=magenta
  */
-export function drawSuitIcon(buf: EgaBuffer, suit: Suit, cx: number, cy: number): void {
-  const x = (cx - 3) | 0;
-  const y = (cy - 3) | 0;
-  if (suit === 'guitars') {
-    // Red Special diagonal guitar
-    // Headstock & neck (top-right)
-    buf.setPixel(x + 6, y + 0, EGA.BROWN);
-    buf.setPixel(x + 5, y + 1, EGA.BROWN);
-    buf.setPixel(x + 4, y + 2, EGA.BLACK);
-    // Double-cutaway mahogany body (bottom-left)
-    buf.fillRect(x + 1, y + 3, 4, 3, EGA.RED);
-    buf.setPixel(x + 2, y + 2, EGA.RED);
-    buf.setPixel(x + 0, y + 4, EGA.RED);
-    buf.setPixel(x + 0, y + 5, EGA.RED);
-    buf.setPixel(x + 1, y + 6, EGA.RED);
-    buf.setPixel(x + 2, y + 6, EGA.RED);
-    buf.setPixel(x + 3, y + 5, EGA.BRIGHT_RED);
-    // White pickup/pickguard highlight
-    buf.setPixel(x + 2, y + 4, EGA.BRIGHT_WHITE);
-    buf.setPixel(x + 3, y + 3, EGA.DARK_GRAY);
-  } else if (suit === 'drums') {
-    // Ludwig drum + crossed sticks
-    // Crossed sticks on top
-    buf.setPixel(x + 1, y + 0, EGA.BROWN);
-    buf.setPixel(x + 2, y + 1, EGA.BROWN);
-    buf.setPixel(x + 5, y + 0, EGA.BROWN);
-    buf.setPixel(x + 4, y + 1, EGA.BROWN);
-    // Drum head (bright yellow/white rim)
-    buf.hLine(x + 1, y + 2, 5, EGA.BRIGHT_YELLOW);
-    // Red drum shell with gold lugs
-    buf.fillRect(x + 0, y + 3, 7, 3, EGA.RED);
-    buf.setPixel(x + 1, y + 4, EGA.BRIGHT_YELLOW);
-    buf.setPixel(x + 3, y + 4, EGA.BRIGHT_YELLOW);
-    buf.setPixel(x + 5, y + 4, EGA.BRIGHT_YELLOW);
-    buf.hLine(x + 1, y + 6, 5, EGA.BRIGHT_RED);
-  } else if (suit === 'microphones') {
-    // Freddie's iconic half-stand microphone (angled)
-    // Silver mesh ball
-    buf.fillRect(x + 4, y + 0, 3, 3, EGA.DARK_GRAY);
-    buf.setPixel(x + 5, y + 0, EGA.LIGHT_GRAY);
-    buf.setPixel(x + 5, y + 1, EGA.BRIGHT_WHITE);
-    // Half-stand pole angled down-left
-    buf.line(x + 4, y + 2, x + 0, y + 6, EGA.BLACK);
-    buf.line(x + 5, y + 2, x + 1, y + 6, EGA.DARK_GRAY);
-    buf.setPixel(x + 3, y + 3, EGA.BLACK);
-  } else {
-    // John Deacon's Fender Precision Bass
-    // Long headstock & neck (top-right)
-    buf.setPixel(x + 6, y + 0, EGA.BLACK);
-    buf.setPixel(x + 5, y + 0, EGA.DARK_GRAY);
-    buf.line(x + 5, y + 1, x + 3, y + 3, EGA.BROWN);
-    // Offset bass body (black + white pickguard)
-    buf.fillRect(x + 0, y + 3, 4, 3, EGA.BLACK);
-    buf.setPixel(x + 1, y + 2, EGA.BLACK);
-    buf.setPixel(x + 1, y + 6, EGA.BLACK);
-    buf.setPixel(x + 2, y + 6, EGA.BLACK);
-    buf.setPixel(x + 1, y + 4, EGA.LIGHT_GRAY);
-    buf.setPixel(x + 2, y + 4, EGA.BRIGHT_WHITE);
+const GRID_COLORS: Record<string, EgaColor> = {
+  K: EGA.BLACK,
+  R: EGA.RED,
+  r: EGA.BRIGHT_RED,
+  W: EGA.BRIGHT_WHITE,
+  G: EGA.LIGHT_GRAY,
+  D: EGA.DARK_GRAY,
+  B: EGA.BROWN,
+  Y: EGA.BRIGHT_YELLOW,
+  M: EGA.MAGENTA,
+};
+
+function blitGrid(buf: EgaBuffer, grid: string[], x: number, y: number, scale = 1): void {
+  for (let row = 0; row < grid.length; row++) {
+    const line = grid[row];
+    for (let col = 0; col < line.length; col++) {
+      const color = GRID_COLORS[line[col]];
+      if (color !== undefined) {
+        if (scale === 1) {
+          buf.setPixel(x + col, y + row, color);
+        } else {
+          buf.fillRect(x + col * scale, y + row * scale, scale, scale, color);
+        }
+      }
+    }
   }
 }
 
 /**
- * Draw detailed EGA centerpiece artwork for the 4 Queen Aces!
+ * Large 9x9 suit icons - each Queen instrument drawn with a strong
+ * real-world silhouette (diagonal for the string instruments, X-sticks
+ * for the drum, big ball for the mic), flat fills and hard-edge shading:
+ * - guitars: Brian May's Red Special (red, diagonal)
+ * - drums: Roger Taylor's Ludwig snare + crossed sticks
+ * - microphones: Freddie Mercury's silver ball mic (cel-shaded)
+ * - bass: John Deacon's Fender Precision (dark, white pickguard, long neck)
+ */
+const SUIT_ICON_GRIDS: Record<Suit, string[]> = {
+  guitars: [
+    '........K',
+    '.......KK',
+    '......BB.',
+    '.....BB..',
+    'RRRRBB...',
+    'RRRRRR...',
+    'RWRRRR...',
+    'RRRRR....',
+    '.RRR.....',
+  ],
+  drums: [
+    '..B...B..',
+    '...B.B...',
+    '....B....',
+    '.YYYYYYY.',
+    '.WWWWWWW.',
+    'RRRRRRRRR',
+    'RYRYRYRYR',
+    'RRRRRRRRR',
+    '.YYYYYYY.',
+  ],
+  microphones: [
+    '..GGGGG..',
+    '.GWWGGGG.',
+    '.GWGGGGG.',
+    '.GGGGGGD.',
+    '.GGGGGDD.',
+    '...KKK...',
+    '...KWK...',
+    '...KKK...',
+    '....K....',
+  ],
+  bass: [
+    '.......KK',
+    '......KWW',
+    '.....BB..',
+    '....BB...',
+    '...BB....',
+    'DDDBB....',
+    'DWWDDD...',
+    'DWDDDD...',
+    '.DDD.....',
+  ],
+};
+
+/**
+ * Compact 7x7 pip variant used for traditional pip layouts (ranks 2-10
+ * corners and 6-10 bodies) - same silhouettes, trimmed detail.
+ */
+const SUIT_PIP_GRIDS: Record<Suit, string[]> = {
+  guitars: [
+    '......K.',
+    '.....BB.',
+    '....BB..',
+    'RRRBB...',
+    'RRRRR...',
+    'RWRRR...',
+    '.RRR....',
+  ],
+  drums: [
+    '.B...B.',
+    '..B.B..',
+    '...B...',
+    '.YYYYY.',
+    '.WWWWW.',
+    'RYRYRYR',
+    '.YYYYY.',
+  ],
+  microphones: [
+    '.GGGGG.',
+    '.GWWGG.',
+    '.GGGGD.',
+    '.GGGDD.',
+    '..KKK..',
+    '..KWK..',
+    '...K...',
+  ],
+  bass: [
+    '.....KK',
+    '....KWW',
+    '...BB..',
+    'DDBB...',
+    'DWWDD..',
+    'DWDDD..',
+    '.DD....',
+  ],
+};
+
+export function drawSuitIcon(buf: EgaBuffer, suit: Suit, cx: number, cy: number): void {
+  blitGrid(buf, SUIT_ICON_GRIDS[suit], (cx - 4) | 0, (cy - 4) | 0);
+}
+
+export function drawSuitPip(buf: EgaBuffer, suit: Suit, cx: number, cy: number): void {
+  blitGrid(buf, SUIT_PIP_GRIDS[suit], (cx - 3) | 0, (cy - 3) | 0);
+}
+
+/**
+ * Ace centerpiece artwork - detailed cel-shaded instruments with black
+ * outlines and hard-edge highlights (classic late-80s Sierra quality).
  */
 function drawAceArtwork(buf: EgaBuffer, suit: Suit, x: number, y: number, w: number, h: number): void {
   const cx = x + (w >> 1);
   const cy = y + (h >> 1) + 2;
 
-  // Decorative EGA laurel / gold frame inside Ace
-  buf.strokeRect(x + 5, y + 12, w - 10, h - 18, isRedSuit(suit) ? EGA.RED : EGA.DARK_GRAY);
+  // Decorative gold-tipped frame inside the Ace
+  const frameCol = isRedSuit(suit) ? EGA.RED : EGA.BLACK;
+  buf.strokeRect(x + 5, y + 12, w - 10, h - 18, frameCol);
   buf.setPixel(x + 5, y + 12, EGA.BRIGHT_YELLOW);
   buf.setPixel(x + w - 6, y + 12, EGA.BRIGHT_YELLOW);
   buf.setPixel(x + 5, y + h - 7, EGA.BRIGHT_YELLOW);
   buf.setPixel(x + w - 6, y + h - 7, EGA.BRIGHT_YELLOW);
 
   if (suit === 'guitars') {
-    // Detailed Brian May Red Special!
-    // Mahogany double-cutaway body with stipple shading
-    buf.fillEllipse(cx - 2, cy + 5, 7, 6, EGA.RED, EGA.BRIGHT_RED, 'stipple25');
-    buf.fillCircle(cx - 5, cy + 1, 3, EGA.RED);
-    buf.fillCircle(cx + 2, cy + 2, 3, EGA.RED);
-    // Black pickguard
-    buf.fillRect(cx - 4, cy + 3, 5, 5, EGA.BLACK);
-    // 3 white Burns Tri-Sonic pickups + chrome switches
-    buf.hLine(cx - 3, cy + 3, 4, EGA.BRIGHT_WHITE);
-    buf.hLine(cx - 3, cy + 5, 4, EGA.BRIGHT_WHITE);
-    buf.hLine(cx - 3, cy + 7, 4, EGA.LIGHT_GRAY);
-    // Tremolo arm
-    buf.line(cx - 1, cy + 8, cx + 4, cy + 10, EGA.LIGHT_GRAY);
-    // Neck & ebony fretboard angled up-right
-    buf.line(cx + 1, cy + 1, cx + 8, cy - 8, EGA.BLACK);
-    buf.line(cx + 2, cy + 1, cx + 9, cy - 8, EGA.BROWN);
-    // Headstock + 6 tuners
-    buf.fillRect(cx + 7, cy - 10, 3, 3, EGA.RED);
-    buf.setPixel(cx + 7, cy - 10, EGA.BRIGHT_YELLOW);
-    buf.setPixel(cx + 9, cy - 8, EGA.BRIGHT_YELLOW);
-    // Silver sixpence coin pick in bottom-right corner
-    buf.fillCircle(cx + 7, cy + 8, 2, EGA.LIGHT_GRAY, EGA.BRIGHT_WHITE, 'checker');
+    // Brian May's Red Special, standing tall
+    buf.vLine(cx - 1, y + 14, cy + 4 - (y + 14), EGA.BROWN);
+    buf.vLine(cx, y + 14, cy + 4 - (y + 14), EGA.BLACK);
+    for (let fy = y + 16; fy < cy + 2; fy += 3) buf.setPixel(cx - 1, fy, EGA.BRIGHT_YELLOW);
+    buf.fillRect(cx - 3, y + 10, 5, 5, EGA.BLACK);
+    buf.setPixel(cx - 2, y + 11, EGA.BRIGHT_WHITE);
+    buf.setPixel(cx + 1, y + 13, EGA.BRIGHT_WHITE);
+    buf.fillEllipse(cx, cy + 7, 8, 7, EGA.BLACK);
+    buf.fillEllipse(cx - 1, cy + 7, 7, 6, EGA.BRIGHT_RED);
+    buf.fillEllipse(cx + 1, cy + 7, 6, 5, EGA.RED);
+    buf.fillEllipse(cx, cy + 8, 3, 4, EGA.BLACK);
+    buf.hLine(cx - 2, cy + 5, 5, EGA.BRIGHT_WHITE);
+    buf.hLine(cx - 2, cy + 7, 5, EGA.BRIGHT_WHITE);
+    buf.hLine(cx - 2, cy + 9, 5, EGA.LIGHT_GRAY);
+    buf.hLine(cx - 2, cy + 12, 5, EGA.BRIGHT_WHITE);
+    // Silver sixpence coin pick (kept clear of the frame and neck)
+    buf.fillCircle(cx - 8, cy - 6, 3, EGA.DARK_GRAY);
+    buf.fillCircle(cx - 8, cy - 6, 2, EGA.LIGHT_GRAY);
+    buf.setPixel(cx - 9, cy - 7, EGA.BRIGHT_WHITE);
   } else if (suit === 'drums') {
-    // Detailed Roger Taylor Ludwig Drum Kit!
-    // Cymbal on stand (top-left)
-    buf.line(cx - 8, cy - 7, cx - 8, cy + 9, EGA.DARK_GRAY);
-    buf.fillEllipse(cx - 7, cy - 7, 5, 2, EGA.BRIGHT_YELLOW, EGA.BROWN, 'checker');
-    // Hi-hat (top-right)
-    buf.line(cx + 8, cy - 5, cx + 8, cy + 9, EGA.DARK_GRAY);
-    buf.hLine(cx + 5, cy - 5, 6, EGA.BRIGHT_YELLOW);
-    // Bass drum with Queen Q logo
-    buf.fillCircle(cx, cy + 4, 7, EGA.RED, EGA.BRIGHT_RED, 'stipple25');
-    buf.fillCircle(cx, cy + 4, 5, EGA.BRIGHT_WHITE);
-    buf.strokeRect(cx - 2, cy + 2, 5, 4, EGA.RED);
-    buf.setPixel(cx + 2, cy + 6, EGA.RED);
-    // Twin mounted toms
-    buf.fillRect(cx - 6, cy - 3, 5, 4, EGA.RED);
-    buf.hLine(cx - 6, cy - 3, 5, EGA.BRIGHT_YELLOW);
-    buf.fillRect(cx + 2, cy - 3, 5, 4, EGA.RED);
-    buf.hLine(cx + 2, cy - 3, 5, EGA.BRIGHT_YELLOW);
-    // Crossed drumsticks above
-    buf.line(cx - 4, cy - 10, cx + 4, cy - 5, EGA.BROWN);
-    buf.line(cx + 4, cy - 10, cx - 4, cy - 5, EGA.BROWN);
+    // Roger Taylor's Ludwig kit
+    buf.vLine(cx - 6, y + 19, 6, EGA.DARK_GRAY);
+    buf.fillEllipse(cx - 6, y + 17, 4, 1, EGA.BRIGHT_YELLOW);
+    buf.vLine(cx + 6, y + 19, 6, EGA.DARK_GRAY);
+    buf.fillEllipse(cx + 6, y + 17, 4, 1, EGA.BRIGHT_YELLOW);
+    buf.line(cx - 5, y + 12, cx + 5, y + 15, EGA.BROWN);
+    buf.line(cx + 5, y + 12, cx - 5, y + 15, EGA.BROWN);
+    buf.fillCircle(cx, cy + 7, 8, EGA.BLACK);
+    buf.fillCircle(cx, cy + 7, 7, EGA.RED);
+    buf.fillCircle(cx, cy + 7, 5, EGA.BRIGHT_WHITE);
+    drawText(buf, 'Q', cx, cy + 4, { color: EGA.RED, align: 'center' });
+    const lugs: Array<[number, number]> = [
+      [-6, -2], [6, -2], [-6, 2], [6, 2], [-4, -5], [4, -5], [-4, 5], [4, 5],
+    ];
+    for (const [dx, dy] of lugs) buf.setPixel(cx + dx, cy + 7 + dy, EGA.BRIGHT_YELLOW);
   } else if (suit === 'microphones') {
-    // Detailed Freddie Mercury Half-Stand Mic with live spotlight!
-    buf.ditherRect(x + 6, y + 13, w - 12, h - 20, EGA.BLACK, EGA.BLUE, 'stipple25');
-    // Spotlight beam
-    buf.line(cx - 5, cy - 10, cx + 6, cy + 10, EGA.BRIGHT_CYAN);
-    // Iconic silver ball microphone
-    buf.fillCircle(cx + 4, cy - 6, 4, EGA.LIGHT_GRAY, EGA.DARK_GRAY, 'checker');
-    buf.setPixel(cx + 3, cy - 8, EGA.BRIGHT_WHITE);
-    buf.setPixel(cx + 4, cy - 7, EGA.BRIGHT_WHITE);
-    buf.line(cx + 1, cy - 6, cx + 7, cy - 6, EGA.BLACK);
-    // Mic clip & half-stand pole (bottomless!)
-    buf.line(cx + 2, cy - 3, cx - 7, cy + 10, EGA.LIGHT_GRAY);
-    buf.line(cx + 3, cy - 3, cx - 6, cy + 10, EGA.BRIGHT_WHITE);
-    buf.line(cx + 1, cy - 3, cx - 8, cy + 10, EGA.DARK_GRAY);
-    // Black tape wrapped at the bottomless end
-    buf.fillRect(cx - 8, cy + 8, 3, 3, EGA.RED);
-    // Little gold crown above mic
-    buf.hLine(cx - 6, cy - 8, 5, EGA.BRIGHT_YELLOW);
-    buf.setPixel(cx - 6, cy - 9, EGA.BRIGHT_YELLOW);
-    buf.setPixel(cx - 4, cy - 10, EGA.BRIGHT_YELLOW);
-    buf.setPixel(cx - 2, cy - 9, EGA.BRIGHT_YELLOW);
+    // Freddie's bottomless half-stand mic in a spotlight
+    buf.fillRect(x + 6, y + 13, w - 12, h - 20, EGA.BLACK);
+    buf.line(x + 7, y + 15, cx - 5, cy - 6, EGA.BRIGHT_YELLOW);
+    buf.line(x + 27, y + 15, cx + 5, cy - 6, EGA.BRIGHT_YELLOW);
+    buf.line(x + 7, y + 34, cx - 5, cy + 2, EGA.BRIGHT_YELLOW);
+    buf.line(x + 27, y + 34, cx + 5, cy + 2, EGA.BRIGHT_YELLOW);
+    // Little gold crown (king of Queen!)
+    buf.fillRect(cx - 9, y + 15, 5, 2, EGA.BRIGHT_YELLOW);
+    buf.setPixel(cx - 9, y + 14, EGA.BRIGHT_YELLOW);
+    buf.setPixel(cx - 7, y + 13, EGA.BRIGHT_YELLOW);
+    buf.setPixel(cx - 5, y + 14, EGA.BRIGHT_YELLOW);
+    // Cel-shaded silver ball
+    buf.fillCircle(cx + 3, cy - 5, 5, EGA.LIGHT_GRAY);
+    buf.fillCircle(cx + 1, cy - 7, 2, EGA.BRIGHT_WHITE);
+    buf.fillCircle(cx + 5, cy - 3, 3, EGA.DARK_GRAY);
+    buf.hLine(cx - 1, cy - 5, 7, EGA.BLACK);
+    buf.fillRect(cx + 1, cy + 1, 5, 2, EGA.BLACK);
+    // Half-stand pole slanting down-left (no base - it's bottomless!)
+    buf.line(cx + 2, cy + 3, cx - 6, y + 36, EGA.LIGHT_GRAY);
+    buf.line(cx + 3, cy + 3, cx - 5, y + 36, EGA.BRIGHT_WHITE);
+    buf.line(cx + 1, cy + 3, cx - 7, y + 36, EGA.DARK_GRAY);
+    buf.fillRect(cx - 7, y + 33, 4, 3, EGA.BRIGHT_RED);
   } else {
-    // Detailed John Deacon Fender Precision Bass!
-    // Glossy black body with pearloid white pickguard
-    buf.fillEllipse(cx - 3, cy + 5, 7, 5, EGA.BLACK, EGA.DARK_GRAY, 'stipple25');
-    buf.fillCircle(cx - 6, cy + 1, 3, EGA.BLACK);
-    buf.fillEllipse(cx - 2, cy + 5, 4, 3, EGA.BRIGHT_WHITE, EGA.LIGHT_GRAY, 'stipple25');
-    // Split P-bass pickup & chrome knobs
-    buf.fillRect(cx - 4, cy + 3, 3, 2, EGA.BLACK);
-    buf.setPixel(cx - 1, cy + 7, EGA.LIGHT_GRAY);
-    buf.setPixel(cx + 1, cy + 7, EGA.LIGHT_GRAY);
-    // Maple neck angled up-right
-    buf.line(cx + 1, cy + 1, cx + 8, cy - 8, EGA.BROWN);
-    buf.line(cx + 2, cy + 1, cx + 9, cy - 8, EGA.BRIGHT_YELLOW);
-    // Classic 4-in-line Fender headstock
-    buf.fillRect(cx + 6, cy - 11, 4, 3, EGA.BROWN);
-    buf.setPixel(cx + 6, cy - 11, EGA.LIGHT_GRAY);
-    buf.setPixel(cx + 7, cy - 11, EGA.LIGHT_GRAY);
-    buf.setPixel(cx + 8, cy - 10, EGA.LIGHT_GRAY);
-    buf.setPixel(cx + 9, cy - 10, EGA.LIGHT_GRAY);
-    // Musical bass-clef dots
-    buf.setPixel(cx - 7, cy - 7, EGA.BRIGHT_CYAN);
-    buf.setPixel(cx - 5, cy - 8, EGA.BRIGHT_CYAN);
+    // John Deacon's Fender Precision Bass: dark double-cutaway body
+    buf.vLine(cx - 1, y + 12, cy + 4 - (y + 12), EGA.BROWN);
+    buf.vLine(cx, y + 12, cy + 4 - (y + 12), EGA.BRIGHT_YELLOW);
+    // 4-in-line headstock sits right on top of the neck
+    buf.fillRect(cx - 3, y + 8, 5, 6, EGA.BLACK);
+    buf.setPixel(cx - 2, y + 9, EGA.BRIGHT_WHITE);
+    buf.setPixel(cx + 1, y + 9, EGA.BRIGHT_WHITE);
+    buf.setPixel(cx - 2, y + 11, EGA.BRIGHT_WHITE);
+    buf.setPixel(cx + 1, y + 11, EGA.BRIGHT_WHITE);
+    // Body with horns
+    buf.fillEllipse(cx - 1, cy + 7, 8, 7, EGA.BLACK);
+    buf.fillEllipse(cx - 2, cy + 7, 7, 6, EGA.DARK_GRAY);
+    buf.fillEllipse(cx, cy + 7, 6, 5, EGA.BLACK);
+    buf.fillCircle(cx - 7, cy + 2, 2, EGA.BLACK);
+    buf.fillCircle(cx + 5, cy + 2, 2, EGA.BLACK);
+    // Small white pickguard + angled split-coil pickup + chrome knobs
+    buf.fillEllipse(cx - 1, cy + 8, 3, 3, EGA.BRIGHT_WHITE);
+    buf.fillRect(cx - 3, cy + 6, 2, 2, EGA.BLACK);
+    buf.fillRect(cx + 1, cy + 9, 2, 2, EGA.BLACK);
+    buf.setPixel(cx - 7, cy + 11, EGA.LIGHT_GRAY);
+    buf.setPixel(cx - 6, cy + 13, EGA.LIGHT_GRAY);
   }
 }
 
 /**
  * Draw the Robbie Williams Joker card (also serves as the Old Maid!).
+ * Flat festive colors, black outlines, zero noise dithering.
  */
 function drawRobbieJoker(buf: EgaBuffer, x: number, y: number, w: number, h: number): void {
-  // Bordered purple/gold festive Joker frame
-  buf.strokeRect(x + 3, y + 3, w - 6, h - 6, EGA.MAGENTA);
-  buf.ditherRect(x + 4, y + 4, w - 8, h - 8, EGA.BLUE, EGA.MAGENTA, 'stipple25');
+  // Flat magenta panel with crisp black frame + gold corner marks
+  buf.fillRect(x + 4, y + 4, w - 8, h - 8, EGA.MAGENTA);
+  buf.strokeRect(x + 3, y + 3, w - 6, h - 6, EGA.BLACK);
+  buf.fillRect(x + 5, y + 5, 4, 1, EGA.BRIGHT_YELLOW);
+  buf.fillRect(x + 5, y + 5, 1, 4, EGA.BRIGHT_YELLOW);
+  buf.fillRect(x + w - 9, y + 5, 4, 1, EGA.BRIGHT_YELLOW);
+  buf.fillRect(x + w - 6, y + 5, 1, 4, EGA.BRIGHT_YELLOW);
+  buf.fillRect(x + 5, y + h - 6, 4, 1, EGA.BRIGHT_YELLOW);
+  buf.fillRect(x + 5, y + h - 9, 1, 4, EGA.BRIGHT_YELLOW);
+  buf.fillRect(x + w - 9, y + h - 6, 4, 1, EGA.BRIGHT_YELLOW);
+  buf.fillRect(x + w - 6, y + h - 9, 1, 4, EGA.BRIGHT_YELLOW);
 
   const cx = x + (w >> 1);
   const cy = y + (h >> 1);
 
-  // Jester/rockstar collar (red & yellow)
-  buf.fillRect(cx - 8, cy + 7, 16, 7, EGA.RED);
-  buf.ditherRect(cx - 5, cy + 8, 10, 6, EGA.BRIGHT_WHITE, EGA.LIGHT_GRAY, 'checker');
-  // Little gold bells on collar
+  // Jester/rockstar collar: flat red with white diamond harlequin pattern
+  buf.fillRect(cx - 8, cy + 7, 16, 7, EGA.BRIGHT_RED);
+  buf.strokeRect(cx - 8, cy + 7, 16, 7, EGA.BLACK);
+  for (let i = -1; i <= 1; i++) {
+    const dx = i * 5;
+    buf.setPixel(cx + dx, cy + 9, EGA.BRIGHT_WHITE);
+    buf.setPixel(cx + dx - 1, cy + 10, EGA.BRIGHT_WHITE);
+    buf.setPixel(cx + dx + 1, cy + 10, EGA.BRIGHT_WHITE);
+    buf.setPixel(cx + dx, cy + 11, EGA.BRIGHT_WHITE);
+  }
   buf.setPixel(cx - 7, cy + 8, EGA.BRIGHT_YELLOW);
   buf.setPixel(cx + 7, cy + 8, EGA.BRIGHT_YELLOW);
 
-  // Robbie's head (EGA dithered skin tone)
-  buf.fillEllipse(cx, cy - 1, 6, 7, EGA.BRIGHT_RED, EGA.RED, 'stipple25');
+  // Robbie's head: flat skin, hard-edge shadow, black outline
+  buf.fillEllipse(cx, cy - 1, 6, 7, EGA.BLACK);
+  buf.fillEllipse(cx, cy - 1, 5, 6, EGA.BRIGHT_RED);
+  buf.fillEllipse(cx + 2, cy, 3, 4, EGA.RED);
   // Cheeky spiky dark hair
   buf.fillRect(cx - 6, cy - 9, 12, 4, EGA.BLACK);
   buf.setPixel(cx - 4, cy - 10, EGA.BLACK);
   buf.setPixel(cx - 1, cy - 11, EGA.BLACK);
   buf.setPixel(cx + 2, cy - 10, EGA.BLACK);
   buf.setPixel(cx + 5, cy - 10, EGA.BLACK);
-  buf.setPixel(cx + 0, cy - 9, EGA.DARK_GRAY);
   // Mischievous raised eyebrows & eyes
   buf.hLine(cx - 4, cy - 4, 3, EGA.BLACK);
   buf.hLine(cx + 2, cy - 5, 3, EGA.BLACK);
@@ -220,15 +304,19 @@ function drawRobbieJoker(buf: EgaBuffer, x: number, y: number, w: number, h: num
   buf.setPixel(cx + 4, cy + 1, EGA.BLACK);
   // Little handheld mic on right
   buf.fillCircle(cx + 8, cy + 3, 2, EGA.LIGHT_GRAY);
+  buf.setPixel(cx + 7, cy + 2, EGA.BRIGHT_WHITE);
   buf.line(cx + 8, cy + 5, cx + 10, cy + 10, EGA.BLACK);
 
-  // Top & bottom labels
   drawText(buf, 'JOKER', cx, y + 5, { color: EGA.BRIGHT_YELLOW, align: 'center' });
   drawText(buf, 'ROBBIE', cx, y + h - 11, { color: EGA.BRIGHT_WHITE, align: 'center' });
 }
 
 /**
- * Draw Court Card (J / Q / K) center emblem.
+ * Court cards (J / Q / K) - big, bold royalty figures filling the frame,
+ * with distinctly Queen-flavored monarchs:
+ *   King = Freddie (crown, dark hair, mustache, ermine mantle)
+ *   Queen = glam queen with magnificent big hair (hi Roger!)
+ *   Jack = Brian (unmistakable wild curls, big smile)
  */
 function drawCourtArtwork(
   buf: EgaBuffer,
@@ -240,51 +328,110 @@ function drawCourtArtwork(
 ): void {
   const red = isRedSuit(card.suit);
   const cx = x + (w >> 1);
-  const cy = y + (h >> 1) + 2;
-  const primary = red ? EGA.RED : EGA.BLUE;
-  const accent = red ? EGA.BRIGHT_YELLOW : EGA.BRIGHT_CYAN;
+  const ink: EgaColor = red ? EGA.RED : EGA.BLACK;
+  const mantle: EgaColor = red ? EGA.RED : EGA.BLUE;
+  // Court figure area: top at fy, 28 rows tall
+  const fy = y + 12;
 
-  buf.strokeRect(x + 5, y + 12, w - 10, h - 18, primary);
-  buf.ditherRect(x + 6, y + 13, w - 12, h - 20, primary, EGA.BLACK, 'stipple25');
+  // Double frame: suit ink outside, subtle accent inside
+  buf.strokeRect(x + 4, fy - 1, w - 8, h - 17, ink);
+  buf.strokeRect(x + 6, fy + 1, w - 12, h - 21, red ? EGA.BRIGHT_RED : EGA.DARK_GRAY);
 
-  // Royal crown
-  buf.fillRect(cx - 6, cy - 7, 13, 4, EGA.BRIGHT_YELLOW);
-  buf.setPixel(cx - 6, cy - 9, EGA.BRIGHT_YELLOW);
-  buf.setPixel(cx - 6, cy - 8, EGA.BRIGHT_YELLOW);
-  buf.setPixel(cx, cy - 10, EGA.BRIGHT_YELLOW);
-  buf.setPixel(cx, cy - 9, EGA.BRIGHT_YELLOW);
-  buf.setPixel(cx, cy - 8, EGA.BRIGHT_YELLOW);
-  buf.setPixel(cx + 6, cy - 9, EGA.BRIGHT_YELLOW);
-  buf.setPixel(cx + 6, cy - 8, EGA.BRIGHT_YELLOW);
-  buf.setPixel(cx - 3, cy - 6, EGA.BRIGHT_RED);
-  buf.setPixel(cx, cy - 6, EGA.BRIGHT_CYAN);
-  buf.setPixel(cx + 3, cy - 6, EGA.BRIGHT_RED);
+  // Royal mantle / shoulders (white ermine collar at top)
+  buf.fillRect(cx - 9, fy + 15, 19, 12, mantle);
+  buf.strokeRect(cx - 9, fy + 15, 19, 12, EGA.BLACK);
+  buf.fillRect(cx - 7, fy + 15, 15, 2, EGA.BRIGHT_WHITE);
+  buf.setPixel(cx - 5, fy + 16, EGA.BLACK);
+  buf.setPixel(cx - 1, fy + 16, EGA.BLACK);
+  buf.setPixel(cx + 3, fy + 16, EGA.BLACK);
+  buf.setPixel(cx + 6, fy + 16, EGA.BLACK);
+  // Ermine dots down the mantle
+  buf.setPixel(cx - 7, fy + 20, EGA.BRIGHT_WHITE);
+  buf.setPixel(cx + 6, fy + 20, EGA.BRIGHT_WHITE);
+  buf.setPixel(cx - 7, fy + 24, EGA.BRIGHT_WHITE);
+  buf.setPixel(cx + 6, fy + 24, EGA.BRIGHT_WHITE);
 
-  // Face / royal medallion
-  buf.fillEllipse(cx, cy + 1, 5, 5, EGA.BRIGHT_RED, EGA.RED, 'stipple25');
-  buf.setPixel(cx - 2, cy, EGA.BLACK);
-  buf.setPixel(cx + 2, cy, EGA.BLACK);
   if (card.rank === 13) {
-    // King: Freddie mustache!
-    buf.hLine(cx - 2, cy + 3, 5, EGA.BLACK);
+    // === KING: Freddie Mercury ===
+    buf.fillEllipse(cx, fy + 9, 5, 5, EGA.BLACK);
+    buf.fillEllipse(cx, fy + 9, 4, 4, EGA.BRIGHT_WHITE);
+    // Dark hair at the sides
+    buf.fillRect(cx - 4, fy + 7, 1, 2, EGA.BLACK);
+    buf.fillRect(cx + 4, fy + 7, 1, 2, EGA.BLACK);
+    // Bold 2px eyes + the mustache
+    buf.setPixel(cx - 2, fy + 8, EGA.BLACK);
+    buf.setPixel(cx - 2, fy + 9, EGA.BLACK);
+    buf.setPixel(cx + 2, fy + 8, EGA.BLACK);
+    buf.setPixel(cx + 2, fy + 9, EGA.BLACK);
+    buf.hLine(cx - 3, fy + 11, 7, EGA.BLACK);
+    buf.setPixel(cx - 4, fy + 11, EGA.BLACK);
+    buf.setPixel(cx + 4, fy + 11, EGA.BLACK);
+    // Gold crown: band + 3 points + red jewels
+    buf.fillRect(cx - 6, fy + 2, 13, 3, EGA.BRIGHT_YELLOW);
+    buf.hLine(cx - 6, fy + 4, 13, EGA.BROWN);
+    buf.fillRect(cx - 6, fy, 2, 2, EGA.BRIGHT_YELLOW);
+    buf.fillRect(cx - 1, fy - 1, 2, 3, EGA.BRIGHT_YELLOW);
+    buf.fillRect(cx + 4, fy, 2, 2, EGA.BRIGHT_YELLOW);
+    buf.setPixel(cx - 4, fy + 3, EGA.BRIGHT_RED);
+    buf.setPixel(cx + 4, fy + 3, EGA.BRIGHT_RED);
   } else if (card.rank === 12) {
-    // Queen: glamorous eyes & smile
-    buf.setPixel(cx - 3, cy - 1, EGA.BRIGHT_CYAN);
-    buf.setPixel(cx + 3, cy - 1, EGA.BRIGHT_CYAN);
-    buf.hLine(cx - 1, cy + 3, 3, EGA.BRIGHT_RED);
+    // === QUEEN: glam royal with magnificent hair ===
+    buf.fillEllipse(cx, fy + 9, 6, 6, EGA.BLACK);
+    buf.fillCircle(cx - 6, fy + 11, 2, EGA.BLACK);
+    buf.fillCircle(cx + 6, fy + 11, 2, EGA.BLACK);
+    buf.setPixel(cx - 6, fy + 5, EGA.BRIGHT_WHITE);
+    buf.setPixel(cx + 6, fy + 5, EGA.BRIGHT_WHITE);
+    buf.fillEllipse(cx, fy + 9, 4, 4, EGA.BRIGHT_WHITE);
+    // Lashed eyes + red lips + beauty mark
+    buf.setPixel(cx - 2, fy + 8, EGA.BLACK);
+    buf.setPixel(cx - 2, fy + 9, EGA.BLACK);
+    buf.setPixel(cx + 2, fy + 8, EGA.BLACK);
+    buf.setPixel(cx + 2, fy + 9, EGA.BLACK);
+    buf.setPixel(cx - 3, fy + 7, EGA.BLACK);
+    buf.setPixel(cx + 3, fy + 7, EGA.BLACK);
+    buf.hLine(cx - 1, fy + 11, 3, EGA.BRIGHT_RED);
+    buf.setPixel(cx + 3, fy + 10, EGA.BLACK);
+    // Golden tiara with a white diamond
+    buf.fillRect(cx - 3, fy + 2, 7, 2, EGA.BRIGHT_YELLOW);
+    buf.setPixel(cx - 3, fy + 1, EGA.BRIGHT_YELLOW);
+    buf.setPixel(cx, fy, EGA.BRIGHT_YELLOW);
+    buf.setPixel(cx + 3, fy + 1, EGA.BRIGHT_YELLOW);
+    buf.setPixel(cx, fy + 2, EGA.BRIGHT_WHITE);
+    // Golden earrings
+    buf.setPixel(cx - 5, fy + 12, EGA.BRIGHT_YELLOW);
+    buf.setPixel(cx + 5, fy + 12, EGA.BRIGHT_YELLOW);
   } else {
-    // Jack: cool shades
-    buf.hLine(cx - 3, cy, 7, EGA.BLACK);
+    // === JACK: Brian May and the wild curls ===
+    // Face first, then the curls sit right on top of it
+    buf.fillEllipse(cx, fy + 9, 4, 4, EGA.BRIGHT_WHITE);
+    buf.setPixel(cx - 2, fy + 8, EGA.BLACK);
+    buf.setPixel(cx - 2, fy + 9, EGA.BLACK);
+    buf.setPixel(cx + 2, fy + 8, EGA.BLACK);
+    buf.setPixel(cx + 2, fy + 9, EGA.BLACK);
+    // Big friendly smile
+    buf.hLine(cx - 2, fy + 11, 5, EGA.BLACK);
+    buf.setPixel(cx - 2, fy + 10, EGA.BLACK);
+    buf.setPixel(cx + 2, fy + 10, EGA.BLACK);
+    // The unmistakable curls
+    buf.fillCircle(cx - 5, fy + 5, 2, EGA.BLACK);
+    buf.fillCircle(cx + 5, fy + 5, 2, EGA.BLACK);
+    buf.fillCircle(cx - 3, fy + 3, 2, EGA.BLACK);
+    buf.fillCircle(cx + 3, fy + 3, 2, EGA.BLACK);
+    buf.fillCircle(cx, fy + 2, 2, EGA.BLACK);
+    buf.fillRect(cx - 5, fy + 4, 11, 2, EGA.BLACK);
   }
 
-  // Suit badge at bottom
-  drawSuitIcon(buf, card.suit, cx, cy + 9);
-  buf.setPixel(x + 6, y + 13, accent);
-  buf.setPixel(x + w - 7, y + h - 8, accent);
+  // Suit badge in a white chest medallion (sits on the mantle)
+  buf.fillRect(cx - 4, fy + 18, 9, 9, EGA.BRIGHT_WHITE);
+  buf.strokeRect(cx - 4, fy + 18, 9, 9, ink);
+  drawSuitPip(buf, card.suit, cx, fy + 22);
 }
 
 /**
  * Render one of the 9 iconic Queen Card Backs inside (x, y, w, h).
+ * Original-Hoyle design language: flat color fields, bold black-outlined
+ * silhouettes, hard-edge cel shading, and only small deliberate dither
+ * bands - never noise.
  */
 export function drawCardBack(
   buf: EgaBuffer,
@@ -311,167 +458,303 @@ export function drawCardBack(
 
   switch (backId) {
     case 0: {
-      // 1. Queen Crest (scaled EGA Queen Crest on black + gold frame)
+      // 1. Queen Crest: gold crown + Q monogram + red roses on royal black
       buf.fillRect(ix, iy, iw, ih, EGA.BLACK);
       buf.strokeRect(ix, iy, iw, ih, EGA.BRIGHT_YELLOW);
-      const scale = Math.min((iw - 2) / 250, (ih - 6) / 178);
-      const dw = Math.round(250 * scale);
-      const dh = Math.round(178 * scale);
-      drawQueenCrest(buf, ix + ((iw - dw) >> 1), iy + ((ih - dh) >> 1), scale, true);
+      buf.strokeRect(ix + 2, iy + 2, iw - 4, ih - 4, EGA.BROWN);
+      const crowY = iy + Math.max(4, Math.floor(ih * 0.12));
+      // Crown: 3 points, band, red jewels
+      buf.fillRect(cx - 6, crowY + 4, 13, 3, EGA.BRIGHT_YELLOW);
+      buf.hLine(cx - 6, crowY + 6, 13, EGA.BROWN);
+      buf.fillRect(cx - 6, crowY + 1, 2, 3, EGA.BRIGHT_YELLOW);
+      buf.fillRect(cx - 1, crowY, 2, 4, EGA.BRIGHT_YELLOW);
+      buf.fillRect(cx + 4, crowY + 1, 2, 3, EGA.BRIGHT_YELLOW);
+      buf.setPixel(cx - 4, crowY + 5, EGA.BRIGHT_RED);
+      buf.setPixel(cx, crowY + 5, EGA.BRIGHT_RED);
+      buf.setPixel(cx + 4, crowY + 5, EGA.BRIGHT_RED);
+      // Grand Q monogram
+      drawText(buf, 'Q', cx, crowY + 10, {
+        color: EGA.BRIGHT_WHITE,
+        align: 'center',
+        scale: 2,
+        bold: true,
+      });
+      // Red roses flanking (from the real crest)
+      const roseY = crowY + 17;
+      for (const rx of [ix + 5, ix + iw - 6]) {
+        buf.fillCircle(rx, roseY, 2, EGA.BRIGHT_RED);
+        buf.setPixel(rx, roseY, EGA.RED);
+        buf.setPixel(rx + 2, roseY + 1, EGA.GREEN);
+        buf.setPixel(rx - 2, roseY + 1, EGA.GREEN);
+      }
+      // Gold sparkle studs at the bottom
+      buf.setPixel(cx - 5, iy + ih - 5, EGA.BRIGHT_YELLOW);
+      buf.setPixel(cx + 5, iy + ih - 5, EGA.BRIGHT_YELLOW);
+      buf.setPixel(cx, iy + ih - 6, EGA.BRIGHT_YELLOW);
       break;
     }
     case 1: {
-      // 2. Live Aid '85 (Wembley arch, spotlights & clapping sea)
-      buf.ditherRect(ix, iy, iw, ih, EGA.BLUE, EGA.BLACK, 'stipple25');
-      // Yellow/cyan spotlight beams
-      buf.line(ix + 2, iy + 1, cx + 3, iy + ih - 12, EGA.BRIGHT_YELLOW);
-      buf.line(ix + iw - 3, iy + 1, cx - 3, iy + ih - 12, EGA.BRIGHT_CYAN);
-      buf.line(cx, iy + 1, cx, iy + ih - 12, EGA.BRIGHT_WHITE);
-      // Wembley stage banner
-      buf.fillRect(ix + 2, iy + 12, iw - 4, 8, EGA.BRIGHT_WHITE);
-      buf.fillRect(ix + 3, iy + 13, iw - 6, 6, EGA.RED);
-      drawText(buf, '85', cx, iy + 13, { color: EGA.BRIGHT_YELLOW, align: 'center' });
-      // Clapping crowd silhouette
-      buf.ditherRect(ix, iy + ih - 11, iw, 11, EGA.BROWN, EGA.RED, 'checker');
+      // 2. Live Aid '85: Wembley twin towers, sun, and a clapping sea
+      const horizon = iy + ih - 11;
+      buf.fillRect(ix, iy, iw, horizon - iy, EGA.BLUE);
+      // Small ordered-dither glow band at the horizon (deliberate, Sierra-style)
+      buf.ditherRect(ix, horizon - 3, iw, 3, EGA.BLUE, EGA.BRIGHT_BLUE, 'hstripe');
+      // Sun centered above the towers, with clean rays
+      buf.fillCircle(cx, iy + 6, 3, EGA.BRIGHT_YELLOW);
+      buf.setPixel(cx - 6, iy + 3, EGA.BRIGHT_YELLOW);
+      buf.setPixel(cx + 6, iy + 3, EGA.BRIGHT_YELLOW);
+      buf.setPixel(cx - 5, iy + 9, EGA.BRIGHT_YELLOW);
+      buf.setPixel(cx + 5, iy + 9, EGA.BRIGHT_YELLOW);
+      // Wembley twin towers flanking the sun
+      const twY = iy + 12;
+      for (const dx of [-8, 4]) {
+        const tx = cx + dx;
+        buf.fillRect(tx, twY, 4, horizon - twY, EGA.BRIGHT_WHITE);
+        buf.strokeRect(tx, twY, 4, horizon - twY, EGA.BLACK);
+        buf.fillRect(tx + 1, twY - 4, 1, 4, EGA.BLACK);
+        buf.fillRect(tx + 2, twY - 4, 2, 2, EGA.BRIGHT_RED);
+      }
+      // Green field
+      buf.fillRect(ix, horizon, iw, ih - (horizon - iy), EGA.GREEN);
+      // Solid black crowd silhouette: bobbing heads + clapping hands
+      buf.fillRect(ix, iy + ih - 7, iw, 7, EGA.BLACK);
+      let alternate = false;
       for (let px = ix + 1; px < ix + iw - 1; px += 3) {
-        buf.setPixel(px, iy + ih - 12, EGA.BRIGHT_YELLOW);
+        buf.vLine(px, iy + ih - 9, 2, EGA.BLACK);
+        if (alternate) buf.setPixel(px, iy + ih - 10, EGA.BLACK);
+        buf.setPixel(px + 1, iy + ih - 10, EGA.BRIGHT_WHITE);
+        alternate = !alternate;
       }
       break;
     }
     case 2: {
-      // 3. Bohemian Rhapsody (iconic 4-head diamond on pure black)
+      // 3. Bohemian Rhapsody: the iconic four heads in a diamond
       buf.fillRect(ix, iy, iw, ih, EGA.BLACK);
       buf.strokeRect(ix, iy, iw, ih, EGA.DARK_GRAY);
-      // Top head (Brian), Left (Roger), Right (John), Bottom (Freddie)
-      const heads: Array<[number, number, EgaColor]> = [
-        [cx, iy + 8, EGA.BRIGHT_WHITE],
-        [cx - 7, cy, EGA.BRIGHT_YELLOW],
-        [cx + 7, cy, EGA.LIGHT_GRAY],
-        [cx, iy + ih - 9, EGA.BRIGHT_CYAN],
+      const topY = iy + 10;
+      const botY = iy + ih - 11;
+      const lx = ix + 7;
+      const rx = ix + iw - 8;
+      // Diamond connectors
+      buf.line(cx, topY, lx, cy, EGA.DARK_GRAY);
+      buf.line(cx, topY, rx, cy, EGA.DARK_GRAY);
+      buf.line(lx, cy, cx, botY, EGA.DARK_GRAY);
+      buf.line(rx, cy, cx, botY, EGA.DARK_GRAY);
+      // Four big heads with distinct hair: Brian (dark curls), Roger
+      // (blond), John (brown), Freddie (dark + mustache)
+      const heads: Array<[number, number, EgaColor, boolean]> = [
+        [cx, topY, EGA.BLACK, false],
+        [lx, cy, EGA.BRIGHT_YELLOW, false],
+        [rx, cy, EGA.BROWN, false],
+        [cx, botY, EGA.BLACK, true],
       ];
-      for (const [hx, hy, rim] of heads) {
-        buf.fillCircle(hx, hy, 4, EGA.LIGHT_GRAY, EGA.DARK_GRAY, 'checker');
-        buf.setPixel(hx - 1, hy - 3, rim);
-        buf.setPixel(hx, hy - 3, rim);
-        buf.setPixel(hx - 1, hy, EGA.BLACK);
-        buf.setPixel(hx + 1, hy, EGA.BLACK);
+      for (const [hx, hy, hair, freddie] of heads) {
+        // Dark-gray rim backing so even the black-haired heads pop off the
+        // black background (like the dramatically lit BoRap video heads)
+        buf.fillCircle(hx, hy, 5, EGA.DARK_GRAY);
+        buf.fillCircle(hx, hy, 4, EGA.BRIGHT_WHITE);
+        buf.hLine(hx - 3, hy - 3, 7, hair);
+        buf.hLine(hx - 4, hy - 2, 9, hair);
+        buf.hLine(hx - 4, hy - 1, 9, hair);
+        buf.setPixel(hx - 4, hy, hair);
+        buf.setPixel(hx + 4, hy, hair);
+        buf.setPixel(hx - 2, hy + 1, EGA.BLACK);
+        buf.setPixel(hx + 2, hy + 1, EGA.BLACK);
+        buf.hLine(hx - 1, hy + 3, 3, EGA.BRIGHT_RED);
+        if (freddie) {
+          buf.hLine(hx - 1, hy + 2, 3, EGA.BLACK);
+        }
       }
+      // Brian's extra curls on top
+      buf.setPixel(cx - 2, topY - 5, EGA.BLACK);
+      buf.setPixel(cx + 2, topY - 5, EGA.BLACK);
+      buf.setPixel(cx, topY - 6, EGA.BLACK);
       break;
     }
     case 3: {
-      // 4. News of the World (Frank the Giant Robot!)
-      buf.ditherRect(ix, iy, iw, ih, EGA.GREEN, EGA.BLACK, 'stipple25');
-      // Robot head
-      buf.fillEllipse(cx, cy - 4, 9, 10, EGA.LIGHT_GRAY, EGA.DARK_GRAY, 'checker');
-      // Glowing red/yellow robot eyes
-      buf.fillRect(cx - 6, cy - 6, 4, 3, EGA.BRIGHT_RED);
-      buf.setPixel(cx - 5, cy - 5, EGA.BRIGHT_YELLOW);
-      buf.fillRect(cx + 2, cy - 6, 4, 3, EGA.BRIGHT_RED);
-      buf.setPixel(cx + 3, cy - 5, EGA.BRIGHT_YELLOW);
-      // Sad/intense robot mouth & metallic nose
-      buf.vLine(cx, cy - 4, 5, EGA.BLACK);
-      buf.hLine(cx - 4, cy + 2, 9, EGA.BLACK);
-      // Giant robot fingers gripping bottom
-      buf.fillRect(ix + 2, iy + ih - 8, iw - 4, 6, EGA.DARK_GRAY);
-      for (let fx = ix + 4; fx < ix + iw - 4; fx += 5) {
-        buf.fillRect(fx, iy + ih - 9, 3, 7, EGA.LIGHT_GRAY);
+      // 4. News of the World: Frank the giant robot grips the card edge
+      buf.fillRect(ix, iy, iw, ih, EGA.BLACK);
+      // Head: flat light gray, symmetric shading kept subtle + black outline
+      buf.fillEllipse(cx, cy - 4, 10, 11, EGA.BLACK);
+      buf.fillEllipse(cx, cy - 4, 9, 10, EGA.LIGHT_GRAY);
+      buf.fillEllipse(cx, cy + 1, 9, 4, EGA.DARK_GRAY);
+      // Side bolts (ears)
+      buf.setPixel(cx - 10, cy - 4, EGA.DARK_GRAY);
+      buf.setPixel(cx + 10, cy - 4, EGA.DARK_GRAY);
+      // Heavy brow
+      buf.hLine(cx - 8, cy - 9, 17, EGA.BLACK);
+      // Glowing red eyes with yellow cores
+      buf.fillRect(cx - 7, cy - 7, 4, 3, EGA.BRIGHT_RED);
+      buf.fillRect(cx + 3, cy - 7, 4, 3, EGA.BRIGHT_RED);
+      buf.setPixel(cx - 6, cy - 6, EGA.BRIGHT_YELLOW);
+      buf.setPixel(cx + 4, cy - 6, EGA.BRIGHT_YELLOW);
+      // Nose + grim mouth
+      buf.vLine(cx, cy - 4, 4, EGA.BLACK);
+      buf.hLine(cx - 5, cy + 2, 11, EGA.BLACK);
+      // Giant fingers curling over the bottom edge (Frank gripping the card!)
+      const fh = 8;
+      const fw = Math.max(4, Math.floor((iw - 8) / 4));
+      buf.fillRect(ix + 1, iy + ih - 3, iw - 2, 3, EGA.BLACK);
+      for (let i = 0; i < 4; i++) {
+        const fx = ix + 2 + i * (fw + 2);
+        buf.fillRect(fx, iy + ih - fh, fw, fh, EGA.LIGHT_GRAY);
+        buf.fillRect(fx, iy + ih - fh, fw, 2, EGA.DARK_GRAY);
+        buf.vLine(fx, iy + ih - fh + 2, fh - 2, EGA.BLACK);
+        buf.vLine(fx + fw - 1, iy + ih - fh + 2, fh - 2, EGA.BLACK);
       }
       break;
     }
     case 4: {
-      // 5. Wembley '86 (Freddie yellow jacket + raised fist!)
-      buf.ditherRect(ix, iy, iw, ih, EGA.BLUE, EGA.CYAN, 'checker');
-      // White spotlight halo
-      buf.fillCircle(cx, cy - 3, 10, EGA.BRIGHT_CYAN, EGA.BLUE, 'stipple25');
-      // Raised fist arm
-      buf.line(cx + 3, cy - 2, cx + 8, iy + 4, EGA.BRIGHT_YELLOW);
-      buf.line(cx + 4, cy - 2, cx + 9, iy + 4, EGA.BRIGHT_YELLOW);
-      buf.fillRect(cx + 7, iy + 2, 3, 3, EGA.BRIGHT_RED);
-      // Yellow military jacket torso
-      buf.fillRect(cx - 6, cy - 1, 11, 12, EGA.BRIGHT_YELLOW);
-      buf.hLine(cx - 5, cy + 2, 9, EGA.BROWN);
-      buf.hLine(cx - 5, cy + 5, 9, EGA.BROWN);
-      buf.hLine(cx - 5, cy + 8, 9, EGA.BROWN);
-      // Head + mustache
-      buf.fillCircle(cx - 1, cy - 6, 4, EGA.BRIGHT_RED);
-      buf.fillRect(cx - 4, cy - 10, 6, 3, EGA.BLACK);
-      buf.hLine(cx - 2, cy - 5, 3, EGA.BLACK);
+      // 5. Wembley '86: Freddie in the yellow jacket, fist raised
+      buf.fillRect(ix, iy, iw, ih, EGA.BLUE);
+      // Flat concentric spotlight rings
+      buf.fillCircle(cx, cy, 12, EGA.BRIGHT_BLUE);
+      buf.fillCircle(cx, cy, 9, EGA.CYAN);
+      buf.fillCircle(cx, cy, 6, EGA.BRIGHT_CYAN);
+      // Raised arm (2px sleeve + cuff) + red-gloved fist
+      buf.line(cx + 3, cy - 3, cx + 7, iy + 5, EGA.BRIGHT_YELLOW);
+      buf.line(cx + 4, cy - 3, cx + 8, iy + 5, EGA.BROWN);
+      buf.fillRect(cx + 6, iy + 2, 4, 4, EGA.BRIGHT_RED);
+      buf.strokeRect(cx + 6, iy + 2, 4, 4, EGA.BLACK);
+      // Head: black hair, white face, mustache
+      buf.fillRect(cx - 3, cy - 12, 7, 3, EGA.BLACK);
+      buf.fillRect(cx - 2, cy - 10, 5, 5, EGA.BRIGHT_WHITE);
+      buf.setPixel(cx - 1, cy - 8, EGA.BLACK);
+      buf.setPixel(cx + 1, cy - 8, EGA.BLACK);
+      buf.hLine(cx - 1, cy - 6, 3, EGA.BLACK);
+      // Yellow military jacket with brown stripes
+      buf.fillRect(cx - 6, cy - 4, 13, 11, EGA.BRIGHT_YELLOW);
+      buf.strokeRect(cx - 6, cy - 4, 13, 11, EGA.BLACK);
+      buf.hLine(cx - 5, cy - 1, 11, EGA.BROWN);
+      buf.hLine(cx - 5, cy + 3, 11, EGA.BROWN);
       // White trousers with red stripe
-      buf.fillRect(cx - 5, cy + 11, 9, ih - (cy + 11 - iy), EGA.BRIGHT_WHITE);
-      buf.vLine(cx - 5, cy + 11, ih - (cy + 11 - iy), EGA.RED);
+      const pTop = cy + 7;
+      buf.fillRect(cx - 4, pTop, 9, ih - (pTop - iy), EGA.BRIGHT_WHITE);
+      buf.vLine(cx - 4, pTop, ih - (pTop - iy), EGA.BRIGHT_RED);
       break;
     }
     case 5: {
-      // 6. The Red Special (Brian's guitar + sixpence on royal black/gold)
+      // 6. The Red Special: Brian's guitar with high-contrast maple neck,
+      // fret dots, strings over the body, and white Burns Tri-Sonic pickups
       buf.fillRect(ix, iy, iw, ih, EGA.BLACK);
-      buf.strokeRect(ix + 1, iy + 1, iw - 2, ih - 2, EGA.BROWN);
-      // Large diagonal Red Special
-      buf.fillEllipse(cx - 2, cy + 7, 8, 7, EGA.RED, EGA.BRIGHT_RED, 'stipple25');
-      buf.fillRect(cx - 4, cy + 5, 5, 5, EGA.BLACK);
-      buf.hLine(cx - 3, cy + 6, 3, EGA.BRIGHT_WHITE);
-      buf.hLine(cx - 3, cy + 8, 3, EGA.BRIGHT_WHITE);
-      buf.line(cx + 1, cy + 2, cx + 9, iy + 4, EGA.BROWN);
-      buf.line(cx + 2, cy + 2, cx + 10, iy + 4, EGA.BLACK);
-      buf.fillRect(cx + 8, iy + 2, 3, 4, EGA.RED);
-      // Silver sixpence
-      buf.fillCircle(ix + 6, iy + 7, 3, EGA.LIGHT_GRAY, EGA.BRIGHT_WHITE, 'checker');
+      buf.strokeRect(ix, iy, iw, ih, EGA.BRIGHT_YELLOW);
+      buf.strokeRect(ix + 2, iy + 2, iw - 4, ih - 4, EGA.BROWN);
+      const redSpecial = [
+        '.....DDDD......',
+        '.....DWWD......',
+        '.....DDDD......',
+        '......BY.......',
+        '......B........',
+        '......BY.......',
+        '......B........',
+        '......BY.......',
+        '..RR..B..RR....',
+        '.RRRR.B.RRRR...',
+        'RRRRR.B.RRRRR..',
+        'RRRRRRBRRRRRR..',
+        'RRRRBBBBBRRRR..',
+        'RRRWBBWBBWRRR..',
+        'RRRRBBBBBRRRR..',
+        'RRRWBBWBBWRRR..',
+        'RRRRBBBBBRRRR..',
+        '.RRRWWWRRRRR...',
+        '.RRRRRRRRRRR...',
+        '..RRRRRRRRRR...',
+        '....RRRRRR.....',
+      ];
+      blitGrid(buf, redSpecial, cx - 7, iy + ((ih - 21) >> 1));
+      // Silver sixpence coin (bottom-left, clear of the guitar) + gold sparkle
+      buf.fillCircle(ix + 5, iy + ih - 6, 3, EGA.DARK_GRAY);
+      buf.fillCircle(ix + 5, iy + ih - 6, 2, EGA.LIGHT_GRAY);
+      buf.setPixel(ix + 4, iy + ih - 7, EGA.BRIGHT_WHITE);
+      buf.setPixel(ix + iw - 5, iy + ih - 7, EGA.BRIGHT_YELLOW);
+      buf.setPixel(ix + iw - 6, iy + ih - 8, EGA.BRIGHT_YELLOW);
+      buf.setPixel(ix + iw - 4, iy + ih - 8, EGA.BRIGHT_YELLOW);
+      buf.setPixel(ix + iw - 5, iy + ih - 9, EGA.BRIGHT_YELLOW);
       break;
     }
     case 6: {
-      // 7. I Want to Break Free (pink/magenta + black/white checkered floor + vacuum)
-      buf.ditherRect(ix, iy, iw, ih - 14, EGA.MAGENTA, EGA.BRIGHT_MAGENTA, 'stipple25');
-      // Black & white checkered kitchen floor
-      for (let py = iy + ih - 14; py < iy + ih; py += 4) {
-        for (let px = ix; px < ix + iw; px += 4) {
-          const even = (((px - ix) >> 2) + ((py - iy) >> 2)) % 2 === 0;
-          buf.fillRect(
-            px,
-            py,
-            Math.min(4, ix + iw - px),
-            Math.min(4, iy + ih - py),
-            even ? EGA.BLACK : EGA.BRIGHT_WHITE
-          );
+      // 7. I Want to Break Free: flat pink wall, checkerboard floor, vacuum
+      const horizon = iy + Math.floor(ih * 0.55);
+      buf.fillRect(ix, iy, iw, horizon - iy, EGA.MAGENTA);
+      buf.hLine(ix, horizon - 1, iw, EGA.BRIGHT_MAGENTA);
+      // Black & white checkered kitchen floor (big calm checks)
+      const cell = 5;
+      for (let py = horizon; py < iy + ih; py++) {
+        for (let px = ix; px < ix + iw; px++) {
+          const cu = Math.floor((px - ix) / cell);
+          const cv = Math.floor((py - horizon) / cell);
+          buf.setPixel(px, py, (cu + cv) % 2 === 0 ? EGA.BLACK : EGA.BRIGHT_WHITE);
         }
       }
-      // Retro vacuum cleaner
-      buf.line(cx + 4, iy + 5, cx - 2, cy + 6, EGA.LIGHT_GRAY);
-      buf.fillRect(cx - 7, cy + 5, 10, 5, EGA.BRIGHT_RED);
-      buf.fillRect(cx - 2, cy - 3, 5, 8, EGA.RED);
-      buf.setPixel(cx + 4, iy + 5, EGA.BRIGHT_YELLOW);
+      // Baseboard transition between wall and floor
+      buf.hLine(ix, horizon, iw, EGA.BLACK);
+      // The vacuum cleaner: upright, bold, black-outlined
+      buf.line(cx + 4, iy + 3, cx + 1, horizon - 14, EGA.LIGHT_GRAY);
+      buf.line(cx + 5, iy + 4, cx + 2, horizon - 13, EGA.DARK_GRAY);
+      buf.setPixel(cx + 4, iy + 2, EGA.BRIGHT_YELLOW);
+      buf.fillRect(cx - 2, horizon - 15, 8, 13, EGA.BRIGHT_RED);
+      buf.strokeRect(cx - 2, horizon - 15, 8, 13, EGA.BLACK);
+      buf.fillRect(cx, horizon - 11, 4, 2, EGA.BRIGHT_WHITE);
+      buf.setPixel(cx - 1, horizon - 15, EGA.BRIGHT_WHITE);
+      // Hose curving down to the floor head
+      buf.line(cx - 2, horizon - 6, cx - 4, horizon - 2, EGA.LIGHT_GRAY);
+      // Floor head + wheels
+      buf.fillRect(cx - 5, horizon - 2, 14, 3, EGA.LIGHT_GRAY);
+      buf.strokeRect(cx - 5, horizon - 2, 14, 3, EGA.BLACK);
+      buf.fillRect(cx - 4, horizon + 1, 2, 2, EGA.BLACK);
+      buf.fillRect(cx + 5, horizon + 1, 2, 2, EGA.BLACK);
       break;
     }
     case 7: {
-      // 8. The Miracle (4 merged band faces in a surreal horizontal row)
+      // 8. The Miracle: one surreal merged face with four eyes
       buf.fillRect(ix, iy, iw, ih, EGA.BLACK);
-      buf.ditherRect(ix + 1, iy + 4, iw - 2, ih - 8, EGA.BROWN, EGA.BRIGHT_RED, 'checker');
-      // 5 eyes in a row (classic Miracle album cover gag!)
-      const eyeY = cy - 2;
-      for (let e = 0; e < 5; e++) {
-        const ex = ix + 3 + e * Math.floor((iw - 6) / 4);
-        buf.fillRect(ex - 1, eyeY - 1, 3, 2, EGA.BRIGHT_WHITE);
-        buf.setPixel(ex, eyeY, EGA.BLACK);
-      }
-      // Curly hair canopy on top
-      buf.ditherRect(ix + 1, iy + 1, iw - 2, 7, EGA.BLACK, EGA.DARK_GRAY, 'checker');
-      // Mustache & chin
-      buf.hLine(cx - 4, cy + 6, 9, EGA.BLACK);
       buf.strokeRect(ix, iy, iw, ih, EGA.BRIGHT_YELLOW);
+      const fy = iy + (ih >> 1);
+      // Big white face
+      buf.fillEllipse(cx, fy + 2, 9, 11, EGA.BRIGHT_WHITE);
+      // Solid black hair canopy with a wavy scalloped edge
+      buf.fillEllipse(cx, fy - 7, 10, 6, EGA.BLACK);
+      for (let dx = -9; dx <= 9; dx += 3) {
+        buf.setPixel(cx + dx, fy - 1, EGA.BLACK);
+        buf.setPixel(cx + dx - 1, fy - 2, EGA.BLACK);
+      }
+      // FOUR eyes in a row (one between each pair of bandmates!)
+      const eyeY = fy + 1;
+      for (const dx of [-6, -2, 2, 6]) {
+        buf.setPixel(cx + dx, eyeY, EGA.BLACK);
+        buf.setPixel(cx + dx, eyeY - 1, EGA.BLACK);
+      }
+      // Nose, mustache, big red smile with upturned corners
+      buf.setPixel(cx, fy + 4, EGA.BLACK);
+      buf.setPixel(cx, fy + 5, EGA.BLACK);
+      buf.hLine(cx - 2, fy + 7, 5, EGA.BLACK);
+      buf.setPixel(cx - 3, fy + 7, EGA.BLACK);
+      buf.setPixel(cx + 3, fy + 7, EGA.BLACK);
+      buf.hLine(cx - 3, fy + 9, 7, EGA.BRIGHT_RED);
+      buf.setPixel(cx - 3, fy + 8, EGA.BRIGHT_RED);
+      buf.setPixel(cx + 3, fy + 8, EGA.BRIGHT_RED);
       break;
     }
     case 8: {
-      // 9. Freddie's Iconic Black & White Harlequin Bodysuit Diamond Pattern!
-      const cell = 7;
+      // 9. Freddie's harlequin bodysuit: crisp true-diamond checkerboard
+      const cell = 8;
       for (let py = 0; py < ih; py++) {
         for (let px = 0; px < iw; px++) {
-          // Diamond coordinates (elongated vertically like Freddie's unitard)
-          const u = Math.floor((px + py * 0.65) / cell);
-          const v = Math.floor((px - py * 0.65 + 100) / cell);
-          const isBlack = ((u + v) & 1) === 0;
-          buf.setPixel(ix + px, iy + py, isBlack ? EGA.BLACK : EGA.BRIGHT_WHITE);
+          const u = Math.floor((px + py) / cell);
+          const v = Math.floor((px - py + 200) / cell);
+          buf.setPixel(ix + px, iy + py, (u + v) % 2 === 0 ? EGA.BLACK : EGA.BRIGHT_WHITE);
         }
       }
-      // Crisp silver/red trim border
-      buf.strokeRect(ix, iy, iw, ih, EGA.BLACK);
+      buf.strokeRect(ix, iy, iw, ih, EGA.BRIGHT_YELLOW);
+      // Single red diamond focal point, gold-trimmed
+      const r = 5;
+      for (let dy = -r; dy <= r; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          const d = Math.abs(dx) + Math.abs(dy);
+          if (d <= r) buf.setPixel(cx + dx, cy + dy, d === r ? EGA.BRIGHT_YELLOW : EGA.BRIGHT_RED);
+        }
+      }
       break;
     }
   }
@@ -533,9 +816,9 @@ export function drawCard(
   const label = rankLabel(card.rank);
   const ink: EgaColor = isRedSuit(card.suit) ? EGA.RED : EGA.BLACK;
 
-  // Top-left rank & mini suit icon
+  // Top-left rank + top-right suit pip
   drawText(buf, label, x + 3, y + 3, { color: ink });
-  drawSuitIcon(buf, card.suit, x + w - 6, y + 6);
+  drawSuitPip(buf, card.suit, x + w - 7, y + 7);
 
   // Centerpiece
   if (card.rank === 1) {
@@ -543,21 +826,23 @@ export function drawCard(
   } else if (card.rank >= 11) {
     drawCourtArtwork(buf, card, x, y, w, h);
   } else {
-    // Clean pip layout for 2..10
+    // Traditional pip layouts, 2 through 10
     const cx = x + (w >> 1);
     const cy = y + (h >> 1) + 2;
+    const pip = (suit: Suit, px: number, py: number) => drawSuitPip(buf, suit, px, py);
+    // Large detailed icons for the roomy low cards
     if (card.rank === 2) {
-      drawSuitIcon(buf, card.suit, cx, cy - 8);
-      drawSuitIcon(buf, card.suit, cx, cy + 8);
-    } else if (card.rank === 3) {
       drawSuitIcon(buf, card.suit, cx, cy - 9);
-      drawSuitIcon(buf, card.suit, cx, cy);
       drawSuitIcon(buf, card.suit, cx, cy + 9);
+    } else if (card.rank === 3) {
+      drawSuitIcon(buf, card.suit, cx, cy - 10);
+      drawSuitIcon(buf, card.suit, cx, cy);
+      drawSuitIcon(buf, card.suit, cx, cy + 10);
     } else if (card.rank === 4) {
-      drawSuitIcon(buf, card.suit, cx - 7, cy - 7);
-      drawSuitIcon(buf, card.suit, cx + 7, cy - 7);
-      drawSuitIcon(buf, card.suit, cx - 7, cy + 7);
-      drawSuitIcon(buf, card.suit, cx + 7, cy + 7);
+      drawSuitIcon(buf, card.suit, cx - 7, cy - 8);
+      drawSuitIcon(buf, card.suit, cx + 7, cy - 8);
+      drawSuitIcon(buf, card.suit, cx - 7, cy + 8);
+      drawSuitIcon(buf, card.suit, cx + 7, cy + 8);
     } else if (card.rank === 5) {
       drawSuitIcon(buf, card.suit, cx - 7, cy - 8);
       drawSuitIcon(buf, card.suit, cx + 7, cy - 8);
@@ -565,12 +850,43 @@ export function drawCard(
       drawSuitIcon(buf, card.suit, cx - 7, cy + 8);
       drawSuitIcon(buf, card.suit, cx + 7, cy + 8);
     } else {
-      // 6..10: bold centered rank watermark + 2 flanking suit icons for ultra-crisp EGA readability!
-      buf.strokeRect(x + 5, y + 13, w - 10, h - 19, EGA.LIGHT_GRAY);
-      drawSuitIcon(buf, card.suit, cx, cy - 6);
-      drawText(buf, label, cx, cy + 2, { color: ink, align: 'center', bold: true });
-      drawSuitIcon(buf, card.suit, cx - 7, cy + 9);
-      drawSuitIcon(buf, card.suit, cx + 7, cy + 9);
+      // Compact pips in classic two-column arrangements for 6..10
+      const L = cx - 8;
+      const R = cx + 8;
+      const rows3 = [cy - 11, cy, cy + 11];
+      const rows4 = [cy - 11, cy - 4, cy + 4, cy + 11];
+      if (card.rank === 6) {
+        for (const ry of rows3) {
+          pip(card.suit, L, ry);
+          pip(card.suit, R, ry);
+        }
+      } else if (card.rank === 7) {
+        for (const ry of rows3) {
+          pip(card.suit, L, ry);
+          pip(card.suit, R, ry);
+        }
+        pip(card.suit, cx, cy - 6);
+      } else if (card.rank === 8) {
+        for (const ry of rows3) {
+          pip(card.suit, L, ry);
+          pip(card.suit, R, ry);
+        }
+        pip(card.suit, cx, cy - 6);
+        pip(card.suit, cx, cy + 6);
+      } else if (card.rank === 9) {
+        for (const ry of rows4) {
+          pip(card.suit, L, ry);
+          pip(card.suit, R, ry);
+        }
+        pip(card.suit, cx, cy);
+      } else {
+        for (const ry of rows4) {
+          pip(card.suit, L, ry);
+          pip(card.suit, R, ry);
+        }
+        pip(card.suit, cx, cy - 8);
+        pip(card.suit, cx, cy + 8);
+      }
     }
   }
 }
@@ -587,10 +903,11 @@ export function drawEmptySlot(
   w = CARD_W,
   h = CARD_H
 ): void {
-  buf.ditherRect(x + 1, y + 1, w - 2, h - 2, EGA.GREEN, EGA.BLACK, 'stipple25');
+  buf.fillRect(x + 1, y + 1, w - 2, h - 2, EGA.GREEN);
   buf.strokeRect(x, y, w, h, EGA.BRIGHT_GREEN);
+  buf.strokeRect(x + 1, y + 1, w - 2, h - 2, EGA.BLACK);
   if (suit) {
-    drawSuitIcon(buf, suit, x + (w >> 1), y + (h >> 1));
+    drawSuitPip(buf, suit, x + (w >> 1), y + (h >> 1));
   } else if (label) {
     drawText(buf, label, x + (w >> 1), y + (h >> 1) - 3, {
       color: EGA.BRIGHT_GREEN,

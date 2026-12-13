@@ -397,15 +397,16 @@ export function drawOpponentSelectScreen(
     const clipped = line.length > 50 ? line.slice(0, 49) + '.' : line;
     drawText(buf, clipped, 160, 187, { color: EGA.BRIGHT_YELLOW, align: 'center' });
   } else {
-    drawText(buf, 'Hover or click portraits to meet the Queen cast!', 160, 187, {
+    drawText(buf, 'Click portraits to meet the Queen cast!', 160, 187, {
       color: EGA.BRIGHT_WHITE,
       align: 'center',
     });
   }
 
   // Classic Hoyle Voice Speech Bubble!
-  // Priority: explicit activeBubble (e.g. just selected or rejected!) or hovered portrait intro!
-  const bubbleTargetId = activeBubble?.charId ?? hoveredPortrait?.id ?? null;
+  // Shown ONLY when a portrait is actually clicked (selected/rejected) —
+  // hovering must NOT make characters talk (too distracting mid-selection)
+  const bubbleTargetId = activeBubble?.charId ?? null;
   if (bubbleTargetId) {
     const pRect = portraitRects.find((p) => p.id === bubbleTargetId)?.rect;
     const ch = CHARACTER_ROSTER.find((c) => c.id === bubbleTargetId);

@@ -410,7 +410,9 @@ export default function App() {
             activeEngine.update(dtMs, gCtx);
 
             // In-game idle banter & duplicate-character arguments during pauses!
-            if (gCtx.opponents.length > 0) {
+            // (NEVER in solitaire: Klondike seats no opponents, so the stale
+            // opponent selection must not make ghost voices talk to nobody)
+            if (selectedGame.maxOpponents > 0 && gCtx.opponents.length > 0) {
               if (activeTableBubble) {
                 activeTableBubble.ttlMs -= dtMs;
                 if (activeTableBubble.ttlMs <= 0) {
