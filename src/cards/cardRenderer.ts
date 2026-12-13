@@ -880,9 +880,10 @@ export function drawCardBack(
         buf.hLine(cx - hw, by, hw * 2 + 1, EGA.BRIGHT_RED);
         buf.hLine(cx - hw, by, 2, EGA.RED); // left cel shade
         buf.setPixel(cx + hw, by, EGA.RED); // right edge shade
-        if (row >= 4) {
-          // Subtle lower-back spine / upper cleft dimple
-          buf.setPixel(cx, by, row === 7 ? EGA.BLACK : EGA.RED);
+        if (row === 6) {
+          buf.setPixel(cx, by, EGA.RED);
+        } else if (row === 7) {
+          buf.setPixel(cx, by, EGA.BLACK);
         }
       }
       // --- Legs (drawn from iy + 9 underneath the bikini so there is no gap) ---
