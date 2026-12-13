@@ -1003,11 +1003,15 @@ export function drawCardBack(
       const ox = ix + ((iw - 28) >> 1);
       const oy = iy + ((ih - freddiePose.length) >> 1);
       for (let row = 0; row < freddiePose.length; row++) {
+        const py = oy + row;
+        if (py < y + 1 || py >= y + h - 1) continue;
         const line = freddiePose[row];
         for (let col = 0; col < line.length; col++) {
+          const px = ox + col;
+          if (px < x + 1 || px >= x + w - 1) continue;
           const c = POSE_COLORS[line[col]];
           if (c !== undefined) {
-            buf.setPixel(ox + col, oy + row, c);
+            buf.setPixel(px, py, c);
           }
         }
       }
@@ -1231,11 +1235,15 @@ export function drawCardBack(
       const ox = ix + ((iw - 28) >> 1);
       const oy = iy + ((ih - vacuumArt.length) >> 1);
       for (let row = 0; row < vacuumArt.length; row++) {
+        const py = oy + row;
+        if (py < iy || py >= iy + ih) continue;
         const line = vacuumArt[row];
         for (let col = 0; col < line.length; col++) {
+          const px = ox + col;
+          if (px < ix || px >= ix + iw) continue;
           const c = VAC_COLORS[line[col]];
           if (c !== undefined) {
-            buf.setPixel(ox + col, oy + row, c);
+            buf.setPixel(px, py, c);
           }
         }
       }
