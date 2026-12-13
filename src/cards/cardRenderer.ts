@@ -803,38 +803,74 @@ export function drawCardBack(
       break;
     }
     case 6: {
-      // 7. I Want to Break Free: flat pink wall, checkerboard floor, vacuum
-      const horizon = iy + Math.floor(ih * 0.55);
-      buf.fillRect(ix, iy, iw, horizon - iy, EGA.MAGENTA);
-      buf.hLine(ix, horizon - 1, iw, EGA.BRIGHT_MAGENTA);
-      // Black & white checkered kitchen floor (big calm checks)
-      const cell = 5;
-      for (let py = horizon; py < iy + ih; py++) {
-        for (let px = ix; px < ix + iw; px++) {
-          const cu = Math.floor((px - ix) / cell);
-          const cv = Math.floor((py - horizon) / cell);
-          buf.setPixel(px, py, (cu + cv) % 2 === 0 ? EGA.BLACK : EGA.BRIGHT_WHITE);
+      // 7. I Want to Break Free: pink living-room wall with baseboard,
+      // low brown carpet floor, and Freddie's iconic tilted Hoover upright
+      // vacuum (maroon cloth bag, bronze motor hood, looping white cord).
+      const floorY = iy + ih - 10; // Low brown floor (bottom 25% of card)
+
+      // Pink wall with subtle vertical wallpaper stripes
+      buf.fillRect(ix, iy, iw, floorY - iy, EGA.MAGENTA);
+      for (let px = 3; px < iw; px += 6) {
+        buf.vLine(ix + px, iy, floorY - iy - 3, EGA.BRIGHT_MAGENTA);
+      }
+
+      // Living-room baseboard trim between wall and carpet
+      buf.hLine(ix, floorY - 3, iw, EGA.DARK_GRAY);
+      buf.fillRect(ix, floorY - 2, iw, 2, EGA.LIGHT_GRAY);
+      buf.hLine(ix, floorY, iw, EGA.BLACK);
+
+      // Brown carpet floor
+      buf.fillRect(ix, floorY + 1, iw, iy + ih - (floorY + 1), EGA.BROWN);
+
+      // Subtle checkerboard cast shadow under the vacuum head
+      for (let sy = floorY + 3; sy <= floorY + 6; sy++) {
+        for (let sx = ix + 10; sx <= ix + 25; sx++) {
+          if (sy < iy + ih && sx < ix + iw && (sx + sy) % 2 === 0) {
+            buf.setPixel(sx, sy, EGA.BLACK);
+          }
         }
       }
-      // Baseboard transition between wall and floor
-      buf.hLine(ix, horizon, iw, EGA.BLACK);
-      // The vacuum cleaner: upright, bold, black-outlined
-      buf.line(cx + 4, iy + 3, cx + 1, horizon - 14, EGA.LIGHT_GRAY);
-      buf.line(cx + 5, iy + 4, cx + 2, horizon - 13, EGA.DARK_GRAY);
-      buf.setPixel(cx + 4, iy + 2, EGA.BRIGHT_YELLOW);
-      buf.fillRect(cx - 2, horizon - 15, 8, 13, EGA.BRIGHT_RED);
-      buf.strokeRect(cx - 2, horizon - 15, 8, 13, EGA.BLACK);
-      buf.fillRect(cx, horizon - 11, 4, 2, EGA.BRIGHT_WHITE);
-      buf.setPixel(cx - 1, horizon - 15, EGA.BRIGHT_WHITE);
-      // Hose curving down to the floor head
-      buf.line(cx - 2, horizon - 6, cx - 4, horizon - 2, EGA.LIGHT_GRAY);
-      // Floor head + wheels
-      buf.fillRect(cx - 5, horizon - 2, 14, 3, EGA.LIGHT_GRAY);
-      buf.strokeRect(cx - 5, horizon - 2, 14, 3, EGA.BLACK);
-      buf.fillRect(cx - 4, horizon + 1, 2, 2, EGA.BLACK);
-      buf.fillRect(cx + 5, horizon + 1, 2, 2, EGA.BLACK);
-      break;
-    }
+
+      // Hand-placed 28x40 EGA sprite of the vintage Hoover upright
+      const VAC_COLORS: Record<string, EgaColor> = {
+        K: EGA.BLACK,
+        W: EGA.BRIGHT_WHITE,
+        G: EGA.LIGHT_GRAY,
+        D: EGA.DARK_GRAY,
+        R: EGA.RED,
+        r: EGA.BRIGHT_RED,
+        O: EGA.BROWN,
+        Y: EGA.BRIGHT_YELLOW,
+      };
+
+      const vacuumArt = [
+        '............................', // 00
+        '............................', // 01
+        '.....KKKK...................', // 02 curved chrome handle top
+        '....KWWGGK..................', // 03 handle glint
+        '....KWK.KGK.................', // 04 handle loop + cord hook
+        '....KWK..KGK................', // 05 white cord + chrome stem
+        '....KWK..KGK................', // 06
+        '....KWK...KGK...............', // 07
+        '...KKWKKKKKGK...............', // 08 top of black bag collar
+        '...KWWKKKKKKK...............', // 09 bag collar band
+        '...KRWRRRRRKK...............', // 10 top of maroon cloth bag
+        '...KRWRRRYRrK...............', // 11 vertical lettering + fold
+        '...KRWRRRRrrK...............', // 12
+        '....KRWRRYRrrK..............', // 13
+        '....KRWRRRRrrK..............', // 14
+        '....KRWRRYRrrK..............', // 15
+        '....KRWRRRRrrK..............', // 16 full bag belly
+        '.....KRWRRYRrrK.............', // 17
+        '.....KRWRRRRrrK.............', // 18
+        '.....KRWRRYRrrK.............', // 19
+        '.....KRWRRRRrrK.............', // 20
+        '......KRWRRRrrK.............', // 21
+        '......KRRWRRrrK.............', // 22
+        '......KRRWRrrK..............', // 23
+        '.......KRWRrrK..KKKKK.......', // 24 bag taper + motor hood top
+        '.......KRRWrrK.KOYOOKK......', // 25 hood crown
+        '........KRWrrKKOY
     case 7: {
       // 8. Fat Bottom Girls: the single-cover cyclist seen from behind -
       // bare lower back at the top, pink bikini briefs sitting over her
