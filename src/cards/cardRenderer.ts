@@ -554,7 +554,7 @@ export function drawCardBack(
     }
     case 2: {
       // 3. Bohemian Rhapsody: the iconic Queen II / BoRap diamond portrait —
-      // four dramatically top-lit faces (Brian at top, Roger left, John right,
+      // four simplified, clean EGA faces (Brian at top, Roger left, John right,
       // clean-shaven 1975 Freddie below) with Freddie's crossed, splayed hands
       // in front, emerging from a solid black background.
       buf.fillRect(ix, iy, iw, ih, EGA.BLACK);
@@ -562,53 +562,51 @@ export function drawCardBack(
       const BORAP_COLORS: Record<string, EgaColor> = {
         K: EGA.BLACK,
         D: EGA.DARK_GRAY,
-        W: EGA.BRIGHT_WHITE,
         r: EGA.BRIGHT_RED,
         R: EGA.RED,
         O: EGA.BROWN,
-        Y: EGA.BRIGHT_YELLOW,
       };
 
       const borapArt = [
         '............................', // 00 top margin
-        '..........D..DD..D..........', // 01 Brian May's dark curls
-        '........DD.DD..DD.DD........', // 02
-        '.......D.DD.DDDD.DD.D.......', // 03
-        '.......DD..KWWWWK..DD.......', // 04 Brian top-lit forehead
-        '......D.D.KWrWWWrK.D.D......', // 05
-        '.......D..KKKWWKKK..D.......', // 06 deep shadowed eyes + nose bridge
-        '......D...rKKWWKKr...D......', // 07
-        '....O..D..rOrWWrOr..D.DD....', // 08 Roger hair, Brian cheeks, John hair
-        '...OYO..D.OrKWWKrO.D.DOOD...', // 09 Roger hair, Brian nostrils, John hair
-        '..OYOOY..D.OrKKrO.D.DOOOOD..', // 10 Roger bangs, Brian upper lip, John hair
-        '..OYOOWOO..OrRRrO..DOOWWOD..', // 11 Roger forehead, Brian mouth, John forehead
-        '.OOrrWWWrO..OrWO..DOOWWrWOD.', // 12 Roger forehead, Brian chin, John forehead
-        '.OOrKKWKKrO..OO..DOrKKWKKOD.', // 13 Roger & John deep shadowed eyes
-        '.OOrKKWKKrO......DOrKKWKKOD.', // 14
-        '.OOrrWWWrOY......DOrrWWWrOD.', // 15 Roger & John cheekbones + nose
-        '.OYOrKWKrOY......DOOrKWKrOD.', // 16 Roger & John nostrils
-        '.OY.OrKKrOY......DO.OrKKrOD.', // 17 Roger & John mouth shadow
-        '..O..OrROYY.......D..OrROOD.', // 18 Roger lips & blond curl, John lips
-        '..O...rWrY.DD..DD..D..rWrOD.', // 19 Roger chin, Freddie hair top, John chin
-        '......OO.D.rWWWWr.D...OO....', // 20 Freddie top-lit forehead
-        '........D.KKKWWKKK.D........', // 21 Freddie deep shadowed eyes + nose
-        '........D.rKKWWKKr.D........', // 22
-        '.......D..rOrWWrOr..D.......', // 23 Freddie high cheekbones
-        '........D.OrKWWKrO.D........', // 24 upturned nose / nostrils
-        '........D..rrRRrr..D........', // 25 sculpted lips (clean-shaven 1975)
-        '.........D.OrWWrO.D.........', // 26 jawline & lit chin
-        '...........OrWWOr...........', // 27 upturned chin highlight
-        '............OOOO............', // 28 under-chin shadow
-        '............................', // 29 dramatic black gap above hands
-        '.....W................W.....', // 30 Freddie's splayed index fingertips
-        '...W..r...r......r...r..W...', // 31 middle fingers + inner thumbs
-        '....r..r..r......r..r..r....', // 32 fingers fanning outward
-        '..W..r..rrr......rrr..r..W..', // 33 ring fingers + knuckles
-        '...r..rrWWr......rWWrr..r...', // 34 lit backs of crossed hands
-        '....O.OrWWrr....rrWWrO.O....', // 35 pinkies + palms
-        '........OrrOO..OOrrO........', // 36 wrists crossing at chest
-        '..........ODDDDDDO..........', // 37 dark sleeves crossing
-        '............................', // 38 bottom margin
+        '............................', // 01
+        '.........DD.DDDD.DD.........', // 02 Brian May's dark curls
+        '........D.DKDDDDKD.D........', // 03
+        '.......D.DKrrrrrrKD.D.......', // 04 Brian forehead
+        '.......D.DKrKrrKrKD.D.......', // 05 Brian eyes (1px)
+        '.......D.DKrrrrrrKD.D.......', // 06 Brian cheeks
+        '........D.KrrRRrrK.D........', // 07 Brian lips
+        '........D..KOrrOK..D........', // 08 Brian jaw
+        '...OOOOOO....OO....DDDDDD...', // 09 Roger hair, Brian chin, John hair
+        '..OOOOOOOO........DDDOOODD..', // 10 Roger & John hair crowns
+        '.OOOrrrrOOO......DOOrrrrOOD.', // 11 Roger & John bangs + foreheads
+        '.OOrrrrrrOO......DOrrrrrrOD.', // 12
+        '.OOrKrrKrOO......DOrKrrKrOD.', // 13 Roger & John eyes (1px)
+        '.OOrrrrrrOO......DOrrrrrrOD.', // 14 Roger & John cheeks
+        '.OOrrRRrrOO......DOrrRRrrOD.', // 15 Roger & John lips
+        '.OO.KrrK.OO..DD..DO.KrrK.OD.', // 16 Roger & John chins, Freddie hair top
+        '..O..OO..O.DD..DD.D..OO..D..', // 17 trailing hair, Freddie hair
+        '.........DDDD..DDDD.........', // 18 Freddie parted bangs
+        '........DDKrrrrrrKDD........', // 19 Freddie forehead
+        '........DDKrKrrKrKDD........', // 20 Freddie eyes (1px)
+        '........DDKrrrrrrKDD........', // 21 Freddie cheeks
+        '........DDKrrRRrrKDD........', // 22 Freddie lips
+        '.........DK.OrrO.KD.........', // 23 Freddie jaw
+        '.............OO.............', // 24 Freddie chin shadow
+        '............................', // 25 black gap above hands
+        '............................', // 26
+        '.....r................r.....', // 27 Freddie's splayed fingertips
+        '...r..r...r......r...r..r...', // 28 fingers + inner thumbs
+        '....r..r..r......r..r..r....', // 29
+        '..r..r..rrr......rrr..r..r..', // 30 fingers + palms
+        '...r..rrrrr......rrrrr..r...', // 31
+        '....O.Orrrrr....rrrrrO.O....', // 32 pinkies + lower palms
+        '.......OrrrO....OrrrO.......', // 33 wrists
+        '.........OrrO..OrrO.........', // 34 wrists crossing
+        '..........ODDDDDDO..........', // 35 dark sleeves crossing
+        '...........DDDDDD...........', // 36
+        '............................', // 37 bottom margin
+        '............................', // 38
         '............................', // 39
       ];
 
