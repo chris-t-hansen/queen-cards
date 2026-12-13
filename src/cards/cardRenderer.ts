@@ -870,7 +870,35 @@ export function drawCardBack(
         '......KRRWRrrK..............', // 23
         '.......KRWRrrK..KKKKK.......', // 24 bag taper + motor hood top
         '.......KRRWrrK.KOYOOKK......', // 25 hood crown
-        '........KRWrrKKOY
+        '........KRWrrKKOYKKOOKK.....', // 26 hood + black center vent
+        '........KRWKGKOYKKYOOOKK....', // 27 gray coupling + sloped hood
+        '.........KWGKKOYKKYOOOKK....', // 28 coupling + bronze hood sides
+        '.........KW.KOOYKKYOOKKK....', // 29 cord exits bag + lower hood
+        '.......WWW..KOYKKYOOOYOKK...', // 30 cord curves left on carpet
+        '......WW....KOYOOOOOOYOKK...', // 31 wide bronze motor housing
+        '.....W.....KOOYYYYYYOOOKK...', // 32 metallic highlight ridge
+        '.....W.....KOOOOOOOOOOOKK...', // 33 lower housing
+        '......WW...KKKKKKKKKKKKKK...', // 34 thick black rubber bumper
+        '........WWW.KKKKKKKKKKKK....', // 35 bumper base
+        '...........WWWW.............', // 36 white cord sweeps right
+        '...............WWWW.........', // 37
+        '...................WWWW.....', // 38
+        '............................', // 39
+      ];
+
+      const ox = ix + ((iw - 28) >> 1);
+      const oy = iy + ((ih - vacuumArt.length) >> 1);
+      for (let row = 0; row < vacuumArt.length; row++) {
+        const line = vacuumArt[row];
+        for (let col = 0; col < line.length; col++) {
+          const c = VAC_COLORS[line[col]];
+          if (c !== undefined) {
+            buf.setPixel(ox + col, oy + row, c);
+          }
+        }
+      }
+      break;
+    }
     case 7: {
       // 8. Fat Bottom Girls: the single-cover cyclist seen from behind -
       // bare lower back at the top, pink bikini briefs sitting over her
