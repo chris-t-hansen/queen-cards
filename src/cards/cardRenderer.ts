@@ -1210,24 +1210,26 @@ export function drawCardBack(
       break;
     }
     case 8: {
-      // 9. Freddie's harlequin bodysuit: crisp true-diamond checkerboard
-      const cell = 8;
+      // 9. Freddie's harlequin bodysuit: crisp, symmetrically centered
+      // black-and-white vertical lozenges framed by a hairline black border.
+      const mx = (iw - 1) / 2;
+      const my = (ih - 1) / 2;
+      const hw = 4.5; // Half-width of each diamond
+      const hh = 6.5; // Half-height (tall harlequin lozenge proportions)
+
       for (let py = 0; py < ih; py++) {
         for (let px = 0; px < iw; px++) {
-          const u = Math.floor((px + py) / cell);
-          const v = Math.floor((px - py + 200) / cell);
-          buf.setPixel(ix + px, iy + py, (u + v) % 2 === 0 ? EGA.BLACK : EGA.BRIGHT_WHITE);
+          const dx = (px - mx) / hw;
+          const dy = (py - my) / hh;
+          const u = Math.floor((dx + dy + 1) / 2);
+          const v = Math.floor((dx - dy + 1) / 2);
+          const isBlack = ((u + v) & 1) === 0;
+          buf.setPixel(ix + px, iy + py, isBlack ? EGA.BLACK : EGA.BRIGHT_WHITE);
         }
       }
-      buf.strokeRect(ix, iy, iw, ih, EGA.BRIGHT_YELLOW);
-      // Single red diamond focal point, gold-trimmed
-      const r = 5;
-      for (let dy = -r; dy <= r; dy++) {
-        for (let dx = -r; dx <= r; dx++) {
-          const d = Math.abs(dx) + Math.abs(dy);
-          if (d <= r) buf.setPixel(cx + dx, cy + dy, d === r ? EGA.BRIGHT_YELLOW : EGA.BRIGHT_RED);
-        }
-      }
+
+      // Clean monochrome inner frame so white diamonds stay distinct from the card border
+      buf.strokeRect(ix, iy, iw, ih, EGA.BLACK);
       break;
     }
   }
