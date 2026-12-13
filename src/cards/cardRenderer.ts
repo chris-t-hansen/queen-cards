@@ -630,149 +630,136 @@ export function drawCardBack(
       break;
     }
     case 4: {
-      // 5. Wembley '86: THE pose - arched back mid-song, head thrown to
-      // the sky, half-mic raised in the fist, wide power stance. Yellow
-      // military jacket, white trousers with red side stripes, framed by
-      // concentric spotlight rings above the white stage lip and a black
-      // sea of 72,000 fans.
-      buf.fillRect(ix, iy, iw, ih, EGA.BLUE);
-      buf.fillCircle(cx, cy - 3, 12, EGA.BRIGHT_BLUE);
-      buf.fillCircle(cx, cy - 3, 9, EGA.CYAN);
-      buf.fillCircle(cx, cy - 3, 6, EGA.BRIGHT_CYAN);
-      // White stage lip + the crowd sea below it: bobbing heads, flashes
-      buf.hLine(ix, iy + 32, iw, EGA.BRIGHT_WHITE);
-      buf.fillRect(ix, iy + 35, iw, 5, EGA.BLACK);
-      for (let px = ix + 1; px < ix + iw - 1; px += 3) {
-        buf.setPixel(px, iy + 34, EGA.BRIGHT_WHITE); // heads
-        if ((px - ix) % 6 === 1) buf.setPixel(px, iy + 33, EGA.BRIGHT_WHITE); // hands
-      }
-      buf.setPixel(ix + 4, iy + 37, EGA.BRIGHT_WHITE); // camera flash
-      buf.setPixel(ix + iw - 6, iy + 36, EGA.BRIGHT_WHITE);
+      // 5. Wembley '86: Freddie's iconic arched backbend and lunge from the
+      // Magic Tour — head thrown back to the sky, yellow military jacket,
+      // half-mic in hand, white trousers with red side stripe, and Adidas
+      // boots on the angled Wembley stage before a dark sea of fans.
 
-      const fy = iy + 2;
-      // --- Head thrown back at the top-right: chin thrust skyward as the
-      // topmost white pixels, the mustache under it, the eye lower still,
-      // and dark hair hanging down the back of the head ---
-      buf.setPixel(cx + 3, fy, EGA.BLACK);
-      buf.hLine(cx + 4, fy, 3, EGA.BRIGHT_WHITE); // chin - topmost
-      buf.hLine(cx + 7, fy, 2, EGA.BLACK); // hair
-      buf.setPixel(cx + 3, fy + 1, EGA.BLACK);
-      buf.hLine(cx + 4, fy + 1, 3, EGA.BRIGHT_WHITE); // mouth / face
-      buf.hLine(cx + 7, fy + 1, 2, EGA.BLACK);
-      buf.setPixel(cx + 3, fy + 2, EGA.BLACK);
-      buf.hLine(cx + 4, fy + 2, 2, EGA.BLACK); // the mustache
-      buf.setPixel(cx + 6, fy + 2, EGA.BRIGHT_WHITE);
-      buf.hLine(cx + 7, fy + 2, 2, EGA.BLACK);
-      // Jaw underside jutting up-left, hair hanging down the back
-      buf.setPixel(cx + 2, fy + 3, EGA.BLACK);
-      buf.hLine(cx + 3, fy + 3, 2, EGA.BRIGHT_WHITE);
-      buf.hLine(cx + 5, fy + 3, 4, EGA.BLACK);
-      // Standing military collar (brown-piped)
-      buf.setPixel(cx + 3, fy + 4, EGA.BROWN);
-      buf.hLine(cx + 4, fy + 4, 3, EGA.BRIGHT_YELLOW);
-      buf.setPixel(cx + 7, fy + 4, EGA.BROWN);
-      // --- The mic arm: elbow tucked at the ribs, outlined forearm
-      // rising diagonally to the fist just below face height, mic ball
-      // standing on the knuckles, cable swinging down ---
-      buf.fillRect(cx - 12, fy + 3, 2, 2, EGA.BLACK); // mic ball
-      buf.fillRect(cx - 13, fy + 5, 5, 3, EGA.BLACK); // fist outline
-      buf.fillRect(cx - 12, fy + 5, 3, 2, EGA.BRIGHT_WHITE); // fist
-      buf.line(cx - 6, fy + 8, cx - 10, fy + 5, EGA.BLACK); // forearm top
-      buf.line(cx - 6, fy + 9, cx - 10, fy + 6, EGA.BRIGHT_YELLOW); // fill
-      buf.line(cx - 6, fy + 10, cx - 10, fy + 7, EGA.BRIGHT_YELLOW); // fill
-      buf.line(cx - 6, fy + 11, cx - 10, fy + 8, EGA.BLACK); // forearm under
-      // Mic cable swinging down across the spotlight
-      buf.setPixel(cx - 11, fy + 9, EGA.DARK_GRAY);
-      buf.setPixel(cx - 12, fy + 10, EGA.DARK_GRAY);
-      buf.setPixel(cx - 13, fy + 11, EGA.DARK_GRAY);
-      buf.setPixel(cx - 13, fy + 12, EGA.DARK_GRAY);
-      // Far arm trailing behind the back
-      buf.setPixel(cx + 4, fy + 6, EGA.BRIGHT_YELLOW);
-      buf.setPixel(cx + 5, fy + 7, EGA.BRIGHT_YELLOW);
-      buf.setPixel(cx + 4, fy + 8, EGA.BRIGHT_YELLOW);
-      // --- The backbend torso as a leaning WEDGE BAR: narrow at the
-      // shoulders (top-right), bowing out to the chest apex (far left,
-      // where the fist lives), then tapering back right to the hips ---
-      const jacketRows: Array<[number, number, number, number, number]> = [
-        [fy + 5, cx - 2, cx - 1, cx + 2, cx + 3], // shoulders (back-right)
-        [fy + 6, cx - 4, cx - 3, cx + 2, cx + 3], // chest bowing out
-        [fy + 7, cx - 6, cx - 5, cx + 2, cx + 3],
-        [fy + 8, cx - 7, cx - 6, cx + 2, cx + 3], // chest apex (max lean)
-        [fy + 9, cx - 7, cx - 6, cx + 2, cx + 3], // chest apex
-        [fy + 10, cx - 7, cx - 6, cx + 2, cx + 3], // apex holds - deep bow
-        [fy + 11, cx - 5, cx - 4, cx + 2, cx + 3], // waist swings right
-        [fy + 12, cx - 2, cx - 1, cx + 2, cx + 3], // hem over the hip
-      ];
-      for (const [ry, lk, ya, yb, rk] of jacketRows) {
-        buf.setPixel(lk, ry, EGA.BLACK);
-        buf.hLine(ya, ry, yb - ya + 1, EGA.BRIGHT_YELLOW);
-        buf.setPixel(rk, ry, EGA.BLACK);
-      }
-      // Military strap rows across the crescent
-      buf.hLine(cx - 5, fy + 8, 8, EGA.BROWN); // chest strap
-      buf.hLine(cx - 5, fy + 10, 8, EGA.BROWN); // waist strap
-      // White trousers at the hips, under the cropped hem
-      buf.setPixel(cx - 2, fy + 13, EGA.BLACK);
-      buf.hLine(cx - 1, fy + 13, 4, EGA.BRIGHT_WHITE);
-      buf.setPixel(cx + 3, fy + 13, EGA.BLACK);
-      // --- Wide power stance: the front (left) leg lunges out to its
-      // plant while the back leg stays under the hips - red side stripe
-      // down each white trouser leg ---
-      const legRun = (x: number, y: number, dir: 1 | -1) => {
-        if (dir === 1) {
-          buf.setPixel(x, y, EGA.BRIGHT_RED);
-          buf.setPixel(x + 1, y, EGA.BRIGHT_WHITE);
-          buf.setPixel(x + 2, y, EGA.BRIGHT_WHITE);
-          buf.setPixel(x + 3, y, EGA.BRIGHT_WHITE);
-        } else {
-          buf.setPixel(x, y, EGA.BRIGHT_WHITE);
-          buf.setPixel(x + 1, y, EGA.BRIGHT_WHITE);
-          buf.setPixel(x + 2, y, EGA.BRIGHT_WHITE);
-          buf.setPixel(x + 3, y, EGA.BRIGHT_RED);
+      // --- Background: night sky, dithered stadium crowd, angled stage ---
+      buf.fillRect(ix, iy, iw, ih, EGA.BLACK);
+      // Subtle stadium roof / upper tier band
+      buf.hLine(ix, iy + 2, iw, EGA.DARK_GRAY);
+      buf.hLine(ix, iy + 3, iw, EGA.BLUE);
+
+      // Out-of-focus crowd (ordered EGA stipple + sparse bokeh lights)
+      for (let py = 4; py < ih; py++) {
+        for (let px = 0; px < iw; px++) {
+          // Stage horizon angles gently up from left (row 22) to right (row 19)
+          const stageEdge = 22 - Math.floor((px * 3) / iw);
+          if (py < stageEdge) {
+            // Dark crowd texture
+            const checker = (px + py) % 2 === 0;
+            if (py > 7 && checker) {
+              buf.setPixel(ix + px, iy + py, (px * 7 + py * 3) % 5 === 0 ? EGA.BLUE : EGA.DARK_GRAY);
+            }
+          } else if (py === stageEdge) {
+            buf.setPixel(ix + px, iy + py, EGA.DARK_GRAY);
+          } else {
+            // Lit Wembley stage floor
+            buf.setPixel(ix + px, iy + py, EGA.LIGHT_GRAY);
+          }
         }
+      }
+
+      // Sparse, low-contrast crowd bokeh & distant stadium lights
+      const crowdLights: Array<[number, number, EgaColor]> = [
+        [3, 6, EGA.BROWN],
+        [11, 5, EGA.LIGHT_GRAY],
+        [19, 6, EGA.BRIGHT_BLUE],
+        [25, 7, EGA.BROWN],
+        [2, 16, EGA.BROWN],
+        [22, 10, EGA.LIGHT_GRAY],
+        [25, 13, EGA.BRIGHT_BLUE],
+        [23, 16, EGA.BROWN],
+        [1, 19, EGA.DARK_GRAY],
+      ];
+      for (const [lx, ly, col] of crowdLights) {
+        if (lx < iw && ly < ih) buf.setPixel(ix + lx, iy + ly, col);
+      }
+
+      // Soft cast shadow trailing behind Freddie's back leg on the stage floor
+      const shadowSpans: Array<[number, number, number]> = [
+        [28, 3, 13],
+        [29, 2, 13],
+        [30, 1, 11],
+        [31, 0, 9],
+        [32, 0, 7],
+        [36, 1, 10],
+        [37, 2, 14],
+      ];
+      for (const [sy, sx0, sx1] of shadowSpans) {
+        for (let sx = sx0; sx <= sx1; sx++) {
+          if (sx < iw && sy < ih && (sx + sy) % 2 === 0) {
+            buf.setPixel(ix + sx, iy + sy, EGA.DARK_GRAY);
+          }
+        }
+      }
+
+      // --- Hand-sculpted 28x39 EGA sprite of Freddie's Wembley '86 pose ---
+      const POSE_COLORS: Record<string, EgaColor> = {
+        K: EGA.BLACK,
+        W: EGA.BRIGHT_WHITE,
+        G: EGA.LIGHT_GRAY,
+        D: EGA.DARK_GRAY,
+        Y: EGA.BRIGHT_YELLOW,
+        O: EGA.BROWN,
+        r: EGA.BRIGHT_RED,
+        R: EGA.RED,
       };
-      const frontLeg: Array<[number, number]> = [
-        [fy + 14, cx - 7],
-        [fy + 15, cx - 7],
-        [fy + 16, cx - 8],
-        [fy + 17, cx - 8],
-        [fy + 18, cx - 8],
-        [fy + 19, cx - 8],
-        [fy + 20, cx - 9],
-        [fy + 21, cx - 9],
-        [fy + 22, cx - 9],
-        [fy + 23, cx - 9],
-        [fy + 24, cx - 10],
-        [fy + 25, cx - 10],
-        [fy + 26, cx - 10],
-        [fy + 27, cx - 10],
+
+      const freddiePose = [
+        '............................', // 00
+        '............................', // 01
+        '............................', // 02
+        '............................', // 03
+        '............................', // 04
+        '............................', // 05
+        '............................', // 06
+        '....KK.KK...................', // 07 nose & chin top outline
+        '...KWrKrWK..................', // 08 nose, mustache, mouth, chin
+        '..KWWrrrWK..................', // 09 upturned face lit from above
+        '..KKrrOrKK..................', // 10 hairline, cheek, neck
+        '..KKKrOrK.KK.....KK.........', // 11 hair, ear, neck, collar, mic top
+        '..KKKKKKYYYKK...KDK.........', // 12 hair, yellow shoulder, mic ball
+        '...KKKKYYYYYOK..KKK.........', // 13 hair base, jacket + strap, mic base
+        '.....KKYYYOYYK.KrWK.........', // 14 arched back, straps, fist
+        '.....KYYYYOYYKWrrK..........', // 15 chest, straps, white cuff + fist
+        '......KYYOYYYYWKGK..........', // 16 bent elbow, forearm, mic shaft
+        '......KYYYYOYYKKGK..........', // 17 arm fold, jacket lower, mic shaft
+        '.......KYYYYYYK.GK..........', // 18 torso waist, mic shaft
+        '........KOOYYWWKGK..........', // 19 jacket hem, white waist, mic shaft
+        '.........KKWWWWWGK..........', // 20 waistband & upper hips
+        '..........KWWWRWWKK.........', // 21 hips + red stripe start
+        '..........KWWGWrRWWKK.......', // 22 hips + front thigh starts right
+        '..........KWWGWWWrRWWKK.....', // 23 hips + horizontal thigh + stripe
+        '.........KWWGWKWWWrRWWWK....', // 24 back leg splits, thigh + stripe
+        '........KWWGWK.KKWWWrRWWK...', // 25 back thigh, knee corner
+        '.......KWWGWK....KKKKWRWWK..', // 26 back leg, knee bend
+        '......KWWGWK........KWWWrK..', // 27 back knee, front shin
+        '.....KWWGWK.........KWWWrK..', // 28 back shin, front shin + stripe
+        '....KWWGWK..........KWWWrK..', // 29 back shin, front shin + stripe
+        '...KWWGWK..........KWWWrK...', // 30 back shin, front calf
+        '..KWWGWK...........KWWWrK...', // 31 back ankle, front ankle
+        '..KWWGK...........KWWWWK....', // 32 trouser cuffs
+        '.KGWKK............KWWWK.....', // 33 back sneaker top, front ankle
+        '.KWKWWK..........KGWWWK.....', // 34 back Adidas stripes, raised heel
+        '.KWKWWK..........KWWKWWK....', // 35 back sneaker, front Adidas stripes
+        '.KGWKK............KKWKWKK...', // 36 back toe, front shoe mid
+        '..KK...............KKWWWK...', // 37 back sole, front toe planted
+        '.....................KKKK...', // 38 front sole
       ];
-      for (const [ry, ox] of frontLeg) legRun(ox, ry, 1);
-      const backLeg: Array<[number, number]> = [
-        [fy + 14, cx - 1],
-        [fy + 15, cx - 1],
-        [fy + 16, cx - 1],
-        [fy + 17, cx - 1],
-        [fy + 18, cx - 1],
-        [fy + 19, cx - 1],
-        [fy + 20, cx],
-        [fy + 21, cx],
-        [fy + 22, cx],
-        [fy + 23, cx],
-        [fy + 24, cx],
-        [fy + 25, cx],
-        [fy + 26, cx],
-      ];
-      for (const [ry, bx] of backLeg) legRun(bx, ry, -1);
-      // White sneakers with black soles; the back heel is lifted on the toe
-      buf.setPixel(cx - 12, fy + 28, EGA.BLACK);
-      buf.hLine(cx - 11, fy + 28, 4, EGA.BRIGHT_WHITE);
-      buf.setPixel(cx - 7, fy + 28, EGA.BLACK);
-      buf.hLine(cx - 12, fy + 29, 6, EGA.BLACK); // flat sole
-      buf.setPixel(cx - 1, fy + 27, EGA.BLACK);
-      buf.hLine(cx, fy + 27, 4, EGA.BRIGHT_WHITE);
-      buf.setPixel(cx + 4, fy + 27, EGA.BLACK);
-      buf.hLine(cx, fy + 28, 3, EGA.BLACK); // toe sole only - heel up
+
+      const ox = ix + ((iw - 28) >> 1);
+      const oy = iy + ((ih - freddiePose.length) >> 1);
+      for (let row = 0; row < freddiePose.length; row++) {
+        const line = freddiePose[row];
+        for (let col = 0; col < line.length; col++) {
+          const c = POSE_COLORS[line[col]];
+          if (c !== undefined) {
+            buf.setPixel(ox + col, oy + row, c);
+          }
+        }
+      }
       break;
     }
     case 5: {
