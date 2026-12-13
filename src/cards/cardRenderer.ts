@@ -857,20 +857,22 @@ export function drawCardBack(
       buf.fillRect(ix, iy, iw, ih, EGA.BRIGHT_WHITE);
       // Subtle floor band along the bottom edge
       buf.fillRect(ix, iy + ih - 2, iw, 2, EGA.LIGHT_GRAY);
+
       // --- Narrow bicycle frame & edge-on rear wheel (behind legs/saddle) ---
       // Chrome seat stays hugging the wheel (total width 5px: cx-2 .. cx+2)
-      buf.vLine(cx - 2, iy + 19, 16, EGA.LIGHT_GRAY);
-      buf.vLine(cx + 2, iy + 19, 16, EGA.LIGHT_GRAY);
+      buf.vLine(cx - 2, iy + 19, 12, EGA.LIGHT_GRAY);
+      buf.vLine(cx + 2, iy + 19, 12, EGA.LIGHT_GRAY);
       // Narrow vertical black rear tire running down to the bottom edge
       buf.vLine(cx - 1, iy + 21, ih - 21, EGA.DARK_GRAY);
       buf.vLine(cx, iy + 21, ih - 21, EGA.BLACK);
       buf.vLine(cx + 1, iy + 21, ih - 21, EGA.BLACK);
-      // Rear axle / bottom-bracket hub detail
-      buf.fillRect(cx - 2, iy + 34, 5, 2, EGA.DARK_GRAY);
-      buf.setPixel(cx, iy + 34, EGA.LIGHT_GRAY);
+      // Rear axle / bottom-bracket hub detail (raised to align with pedals)
+      buf.fillRect(cx - 2, iy + 30, 5, 2, EGA.DARK_GRAY);
+      buf.setPixel(cx, iy + 30, EGA.LIGHT_GRAY);
       // Offset crank arms angling from hub to each pedal (left lower, right higher)
-      buf.line(cx - 2, iy + 35, cx - 5, iy + 37, EGA.BLACK);
-      buf.line(cx + 2, iy + 35, cx + 5, iy + 33, EGA.BLACK);
+      buf.line(cx - 2, iy + 31, cx - 5, iy + 33, EGA.BLACK);
+      buf.line(cx + 2, iy + 31, cx + 5, iy + 29, EGA.BLACK);
+
       // --- Bare lower back above the bikini (iy + 0 .. iy + 7) ---
       const backHalfWidths = [5, 6, 7, 8, 8, 9, 9, 9];
       for (let row = 0; row < backHalfWidths.length; row++) {
@@ -886,10 +888,11 @@ export function drawCardBack(
           buf.setPixel(cx, by, EGA.BLACK);
         }
       }
+
       // --- Legs (drawn from iy + 9 underneath the bikini so there is no gap) ---
       // Left leg extends lower (downstroke); right leg is raised 4px (upstroke)
-      const leftSockTop = iy + 29;
-      const rightSockTop = iy + 25;
+      const leftSockTop = iy + 25;
+      const rightSockTop = iy + 21;
 
       const drawLegRow = (ly: number, o: number, i: number) => {
         buf.hLine(cx + o - 1, ly, i - o + 3, EGA.BLACK);
@@ -897,26 +900,28 @@ export function drawCardBack(
         buf.setPixel(cx + o, ly, EGA.RED); // cel shade
         if (i - o + 1 >= 4) buf.setPixel(cx + i, ly, EGA.BRIGHT_WHITE); // highlight
       };
+
       // Left leg (iy + 9 .. leftSockTop - 1)
       for (let ly = iy + 9; ly < leftSockTop; ly++) {
         const dy = ly - iy;
         let lo = -9, hi = -4; // upper thigh tucked seamlessly under bikini
-        if (dy >= 15) { lo = -8; hi = -4; } // mid thigh
-        if (dy >= 19) { lo = -8; hi = -5; } // knee
-        if (dy >= 22) { lo = -8; hi = -5; } // upper calf
-        if (dy >= 26) { lo = -9; hi = -6; } // lower calf / ankle into sock
+        if (dy >= 14) { lo = -8; hi = -4; } // mid thigh
+        if (dy >= 17) { lo = -8; hi = -5; } // knee / upper calf
+        if (dy >= 22) { lo = -9; hi = -6; } // lower calf / ankle into sock
         drawLegRow(ly, lo, hi);
       }
+
       // Right leg (iy + 9 .. rightSockTop - 1, raised 4px higher)
       for (let ly = iy + 9; ly < rightSockTop; ly++) {
         const dy = ly - iy;
         let lo = 4, hi = 9; // upper thigh tucked seamlessly under bikini
-        if (dy >= 15) { lo = 4; hi = 8; } // mid thigh
-        if (dy >= 19) { lo = 5; hi = 8; } // knee
-        if (dy >= 22) { lo = 6; hi = 9; } // calf into raised right sock
+        if (dy >= 14) { lo = 4; hi = 8; } // mid thigh
+        if (dy >= 17) { lo = 5; hi = 8; } // knee
+        if (dy >= 19) { lo = 6; hi = 9; } // calf into raised right sock
         drawLegRow(ly, lo, hi);
       }
-      // --- Pink bikini bottom (lowered to iy + 8 .. iy + 15, drawn over thighs) ---
+
+      // --- Pink bikini bottom (iy + 8 .. iy + 15, drawn over thighs) ---
       const briefRows: Array<[number, number]> = [
         [9, 9],  // waistband / fullest hip width
         [10, 9],
@@ -934,6 +939,7 @@ export function drawCardBack(
       buf.hLine(cx - 4, iy + 14, 9, EGA.MAGENTA); // underside shadow
       buf.hLine(cx - 4, iy + 15, 9, EGA.BLACK); // bottom hem keyline
       buf.vLine(cx, iy + 10, 4, EGA.MAGENTA); // subtle center seam
+
       // --- Black bicycle saddle tucked directly under the pink bikini ---
       buf.hLine(cx - 2, iy + 14, 5, EGA.BLACK); // rounded top edge under briefs
       buf.fillRect(cx - 3, iy + 15, 7, 2, EGA.BLACK); // main saddle cushion
@@ -944,36 +950,44 @@ export function drawCardBack(
       buf.vLine(cx - 1, iy + 18, 3, EGA.DARK_GRAY);
       buf.vLine(cx, iy + 18, 3, EGA.LIGHT_GRAY);
       buf.vLine(cx + 1, iy + 18, 3, EGA.DARK_GRAY);
+
       // --- Offset white socks with two black stripes ---
-      // Left sock (lower: iy + 29 .. iy + 33)
+      // Left sock (lower: iy + 25 .. iy + 29)
       buf.strokeRect(cx - 10, leftSockTop - 1, 6, 6, EGA.BLACK);
       buf.fillRect(cx - 9, leftSockTop, 4, 4, EGA.BRIGHT_WHITE);
       buf.hLine(cx - 9, leftSockTop + 1, 4, EGA.BLACK);
       buf.hLine(cx - 9, leftSockTop + 3, 4, EGA.BLACK);
-      // Right sock (higher by 4px: iy + 25 .. iy + 29)
+
+      // Right sock (higher by 4px: iy + 21 .. iy + 25)
       buf.strokeRect(cx + 5, rightSockTop - 1, 6, 6, EGA.BLACK);
       buf.fillRect(cx + 6, rightSockTop, 4, 4, EGA.BRIGHT_WHITE);
       buf.hLine(cx + 6, rightSockTop + 1, 4, EGA.BLACK);
       buf.hLine(cx + 6, rightSockTop + 3, 4, EGA.BLACK);
+
       // --- Dark shoes on the pedals (right shoe 4px higher than left) ---
-      const leftShoeY = leftSockTop + 5;   // iy + 34
-      const rightShoeY = rightSockTop + 5; // iy + 30
+      const leftShoeY = leftSockTop + 5;   // iy + 30
+      const rightShoeY = rightSockTop + 5; // iy + 26
+
       // Left shoe
       buf.fillRect(cx - 11, leftShoeY, 6, 3, EGA.BLACK);
       buf.hLine(cx - 10, leftShoeY, 4, EGA.DARK_GRAY);
       buf.setPixel(cx - 9, leftShoeY + 1, EGA.BRIGHT_WHITE); // sneaker lace glint
+
       // Right shoe
       buf.fillRect(cx + 5, rightShoeY, 6, 3, EGA.BLACK);
       buf.hLine(cx + 6, rightShoeY, 4, EGA.DARK_GRAY);
       buf.setPixel(cx + 8, rightShoeY + 1, EGA.BRIGHT_WHITE); // sneaker lace glint
+
       // --- Clear metal pedals directly beneath each shoe ---
-      const leftPedalY = leftShoeY + 3;   // iy + 37
-      const rightPedalY = rightShoeY + 3; // iy + 33
+      const leftPedalY = leftShoeY + 3;   // iy + 33
+      const rightPedalY = rightShoeY + 3; // iy + 29
+
       // Left pedal (under left shoe, extending past toe)
       buf.hLine(cx - 12, leftPedalY, 8, EGA.LIGHT_GRAY);
       buf.hLine(cx - 12, leftPedalY + 1, 8, EGA.BLACK);
       buf.setPixel(cx - 12, leftPedalY, EGA.DARK_GRAY);
       buf.setPixel(cx - 5, leftPedalY, EGA.DARK_GRAY);
+
       // Right pedal (under raised right shoe, extending past toe)
       buf.hLine(cx + 5, rightPedalY, 8, EGA.LIGHT_GRAY);
       buf.hLine(cx + 5, rightPedalY + 1, 8, EGA.BLACK);
