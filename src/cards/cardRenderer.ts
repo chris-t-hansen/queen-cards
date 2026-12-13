@@ -597,35 +597,100 @@ export function drawCardBack(
       break;
     }
     case 3: {
-      // 4. News of the World: Frank the giant robot grips the card edge
+      // 4. News of the World: close-up portrait of Frank the Robot —
+      // tall weathered metal dome, deep arched eye sockets with glowing
+      // red eyes, prominent sculpted nose, cup-like ears, and parted mouth
+      // against a painterly EGA green-teal atmospheric backdrop.
+
+      // --- Background: painterly greenish-teal EGA vignette ---
       buf.fillRect(ix, iy, iw, ih, EGA.BLACK);
-      // Head: flat light gray, symmetric shading kept subtle + black outline
-      buf.fillEllipse(cx, cy - 4, 10, 11, EGA.BLACK);
-      buf.fillEllipse(cx, cy - 4, 9, 10, EGA.LIGHT_GRAY);
-      buf.fillEllipse(cx, cy + 1, 9, 4, EGA.DARK_GRAY);
-      // Side bolts (ears)
-      buf.setPixel(cx - 10, cy - 4, EGA.DARK_GRAY);
-      buf.setPixel(cx + 10, cy - 4, EGA.DARK_GRAY);
-      // Heavy brow
-      buf.hLine(cx - 8, cy - 9, 17, EGA.BLACK);
-      // Glowing red eyes with yellow cores
-      buf.fillRect(cx - 7, cy - 7, 4, 3, EGA.BRIGHT_RED);
-      buf.fillRect(cx + 3, cy - 7, 4, 3, EGA.BRIGHT_RED);
-      buf.setPixel(cx - 6, cy - 6, EGA.BRIGHT_YELLOW);
-      buf.setPixel(cx + 4, cy - 6, EGA.BRIGHT_YELLOW);
-      // Nose + grim mouth
-      buf.vLine(cx, cy - 4, 4, EGA.BLACK);
-      buf.hLine(cx - 5, cy + 2, 11, EGA.BLACK);
-      // Giant fingers curling over the bottom edge (Frank gripping the card!)
-      const fh = 8;
-      const fw = Math.max(4, Math.floor((iw - 8) / 4));
-      buf.fillRect(ix + 1, iy + ih - 3, iw - 2, 3, EGA.BLACK);
-      for (let i = 0; i < 4; i++) {
-        const fx = ix + 2 + i * (fw + 2);
-        buf.fillRect(fx, iy + ih - fh, fw, fh, EGA.LIGHT_GRAY);
-        buf.fillRect(fx, iy + ih - fh, fw, 2, EGA.DARK_GRAY);
-        buf.vLine(fx, iy + ih - fh + 2, fh - 2, EGA.BLACK);
-        buf.vLine(fx + fw - 1, iy + ih - fh + 2, fh - 2, EGA.BLACK);
+      const glowX = 12; // Slightly left of center (echoing the album cover lighting)
+      const glowY = 20;
+      for (let py = 0; py < ih; py++) {
+        for (let px = 0; px < iw; px++) {
+          const dx = px - glowX;
+          const dy = (py - glowY) * 0.85;
+          // Subtle painterly wave so the green feels organic rather than flat
+          const wave = ((px * 3 + py * 2) % 7) * 2;
+          const distSq = dx * dx + dy * dy + wave;
+          const checker = (px + py) % 2 === 0;
+
+          if (distSq < 95) {
+            // Cool teal-green inner glow behind Frank's head
+            buf.setPixel(ix + px, iy + py, checker ? EGA.CYAN : EGA.GREEN);
+          } else if (distSq < 185) {
+            // Rich mid-green field
+            buf.setPixel(ix + px, iy + py, EGA.GREEN);
+          } else if (distSq < 280) {
+            // Dithered falloff into dark shadow at the corners
+            buf.setPixel(ix + px, iy + py, checker ? EGA.GREEN : EGA.BLACK);
+          }
+        }
+      }
+
+      // --- Hand-sculpted 28x40 EGA portrait of Frank the Robot ---
+      const FRANK_COLORS: Record<string, EgaColor> = {
+        K: EGA.BLACK,
+        D: EGA.DARK_GRAY,
+        G: EGA.LIGHT_GRAY,
+        W: EGA.BRIGHT_WHITE,
+        R: EGA.RED,
+        r: EGA.BRIGHT_RED,
+      };
+
+      const frankArt = [
+        '............................', // 00
+        '............................', // 01
+        '...........KKKKKK...........', // 02 top of domed cranium
+        '.........KKDGWWGDKK.........', // 03 metallic crown highlight
+        '........KDGWWWWGGDDK........', // 04
+        '.......KDGGWWWWWGGDDK.......', // 05 forehead sheen
+        '......KDGGWGGGGGGDGDDK......', // 06 weathered metal texture
+        '......KDGGGGGGGGDGGDDK......', // 07
+        '.....KDGGWGGGGGGGDDGDDK.....', // 08
+        '.....KDGGGGGGGGGGGGDDDK.....', // 09
+        '.....KDGGGGGGWWGGGGGDDK.....', // 10 brow ridge
+        '.....KDGGKKKGWGDKKKDDDK.....', // 11 arched eye socket tops
+        '.....KDGKKKKKWGKKKKKDDK.....', // 12 deep black eye sockets
+        '.....KDGKWrRKWGKWrRKDDK.....', // 13 glowing red eyes + white glint
+        '.....KDGKrKrKWGKrKrKDDK.....', // 14 black pupils + bright red iris
+        '.....KDGKRRKKWGKRRKKDDK.....', // 15 lower eye socket rims
+        '...KKKDGDDGGGWGDGGDDDDKKK...', // 16 cheekbones + cup ear tops
+        '..KGGKDGGGGGGWGDGGGGDDKGGK..', // 17 long nose bridge + ear rims
+        '..KDKKDGGGGGGWGDGGGGDDKKDK..', // 18 hollow mechanical cup ears
+        '..KDKKDDGGGGWWGGDGGDDDKKDK..', // 19 nose tip flares
+        '..KDKKDDGGGDKKKKDGGDDDKKDK..', // 20 shadowed nostrils / underside
+        '...KDKDDGGGGGDDGGGGDDDKDK...', // 21 philtrum + lower ear taper
+        '....KKDDGGGDGWGDDGGDDDKK....', // 22 upper lip highlight
+        '.....KDDGGDKKKKKKDGDDDK.....', // 23 slightly parted melancholic mouth
+        '......KDGGDGGGGGDDGDDK......', // 24 lower lip + jaw taper
+        '......KDGGGDKKKKDDGDDK......', // 25 under-lip shadow
+        '.......KDGGGGGGGGDDDK.......', // 26 jaw tapering toward chin
+        '........KDGGWGGGGDDK........', // 27 chin highlight
+        '.........KDDGGGGDDK.........', // 28 chin base
+        '..........KKKKKKKK..........', // 29 chin outline
+        '.........KDDDDDDKKK.........', // 30 neck shadow under chin
+        '.........KDGGGDDKKK.........', // 31 cylindrical metal neck
+        '.........KDGWGDDKKK.........', // 32 neck highlight
+        '.........KDGGGDDKKK.........', // 33
+        '........KDDGGGDDDKDK........', // 34 neck base
+        '......KKDGGDDDDDDKDDKK......', // 35 rounded shoulders begin
+        '....KKDGGGGGDDDDDDDDDDKK....', // 36
+        '..KKDGGWGGGGDDDDDDDDDDDDKK..', // 37 metal shoulder sheen
+        '.KDGGGGGGGGGGDDDDDDDDDDDDDK.', // 38
+        '.KDGGGGGGGGGGDDDDDDDDDDDDDK.', // 39
+      ];
+
+      const ox = ix + ((iw - 28) >> 1);
+      const oy = iy + ((ih - frankArt.length) >> 1);
+      for (let row = 0; row < frankArt.length; row++) {
+        const line = frankArt[row];
+        for (let col = 0; col < line.length; col++) {
+          const c = FRANK_COLORS[line[col]];
+          if (c !== undefined) {
+            buf.setPixel(ox + col, oy + row, c);
+          }
+        }
       }
       break;
     }
