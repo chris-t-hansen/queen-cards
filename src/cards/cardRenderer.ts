@@ -553,47 +553,80 @@ export function drawCardBack(
       break;
     }
     case 2: {
-      // 3. Bohemian Rhapsody: the iconic four heads in a diamond
+      // 3. Bohemian Rhapsody: the iconic Queen II / BoRap diamond portrait —
+      // four dramatically top-lit faces (Brian at top, Roger left, John right,
+      // clean-shaven 1975 Freddie below) with Freddie's crossed, splayed hands
+      // in front, emerging from a solid black background.
       buf.fillRect(ix, iy, iw, ih, EGA.BLACK);
-      buf.strokeRect(ix, iy, iw, ih, EGA.DARK_GRAY);
-      const topY = iy + 10;
-      const botY = iy + ih - 11;
-      const lx = ix + 7;
-      const rx = ix + iw - 8;
-      // Diamond connectors
-      buf.line(cx, topY, lx, cy, EGA.DARK_GRAY);
-      buf.line(cx, topY, rx, cy, EGA.DARK_GRAY);
-      buf.line(lx, cy, cx, botY, EGA.DARK_GRAY);
-      buf.line(rx, cy, cx, botY, EGA.DARK_GRAY);
-      // Four big heads with distinct hair: Brian (dark curls), Roger
-      // (blond), John (brown), Freddie (dark + mustache)
-      const heads: Array<[number, number, EgaColor, boolean]> = [
-        [cx, topY, EGA.BLACK, false],
-        [lx, cy, EGA.BRIGHT_YELLOW, false],
-        [rx, cy, EGA.BROWN, false],
-        [cx, botY, EGA.BLACK, true],
+
+      const BORAP_COLORS: Record<string, EgaColor> = {
+        K: EGA.BLACK,
+        D: EGA.DARK_GRAY,
+        W: EGA.BRIGHT_WHITE,
+        r: EGA.BRIGHT_RED,
+        R: EGA.RED,
+        O: EGA.BROWN,
+        Y: EGA.BRIGHT_YELLOW,
+      };
+
+      const borapArt = [
+        '............................', // 00 top margin
+        '..........D..DD..D..........', // 01 Brian May's dark curls
+        '........DD.DD..DD.DD........', // 02
+        '.......D.DD.DDDD.DD.D.......', // 03
+        '.......DD..KWWWWK..DD.......', // 04 Brian top-lit forehead
+        '......D.D.KWrWWWrK.D.D......', // 05
+        '.......D..KKKWWKKK..D.......', // 06 deep shadowed eyes + nose bridge
+        '......D...rKKWWKKr...D......', // 07
+        '....O..D..rOrWWrOr..D.DD....', // 08 Roger hair, Brian cheeks, John hair
+        '...OYO..D.OrKWWKrO.D.DOOD...', // 09 Roger hair, Brian nostrils, John hair
+        '..OYOOY..D.OrKKrO.D.DOOOOD..', // 10 Roger bangs, Brian upper lip, John hair
+        '..OYOOWOO..OrRRrO..DOOWWOD..', // 11 Roger forehead, Brian mouth, John forehead
+        '.OOrrWWWrO..OrWO..DOOWWrWOD.', // 12 Roger forehead, Brian chin, John forehead
+        '.OOrKKWKKrO..OO..DOrKKWKKOD.', // 13 Roger & John deep shadowed eyes
+        '.OOrKKWKKrO......DOrKKWKKOD.', // 14
+        '.OOrrWWWrOY......DOrrWWWrOD.', // 15 Roger & John cheekbones + nose
+        '.OYOrKWKrOY......DOOrKWKrOD.', // 16 Roger & John nostrils
+        '.OY.OrKKrOY......DO.OrKKrOD.', // 17 Roger & John mouth shadow
+        '..O..OrROYY.......D..OrROOD.', // 18 Roger lips & blond curl, John lips
+        '..O...rWrY.DD..DD..D..rWrOD.', // 19 Roger chin, Freddie hair top, John chin
+        '......OO.D.rWWWWr.D...OO....', // 20 Freddie top-lit forehead
+        '........D.KKKWWKKK.D........', // 21 Freddie deep shadowed eyes + nose
+        '........D.rKKWWKKr.D........', // 22
+        '.......D..rOrWWrOr..D.......', // 23 Freddie high cheekbones
+        '........D.OrKWWKrO.D........', // 24 upturned nose / nostrils
+        '........D..rrRRrr..D........', // 25 sculpted lips (clean-shaven 1975)
+        '.........D.OrWWrO.D.........', // 26 jawline & lit chin
+        '...........OrWWOr...........', // 27 upturned chin highlight
+        '............OOOO............', // 28 under-chin shadow
+        '............................', // 29 dramatic black gap above hands
+        '.....W................W.....', // 30 Freddie's splayed index fingertips
+        '...W..r...r......r...r..W...', // 31 middle fingers + inner thumbs
+        '....r..r..r......r..r..r....', // 32 fingers fanning outward
+        '..W..r..rrr......rrr..r..W..', // 33 ring fingers + knuckles
+        '...r..rrWWr......rWWrr..r...', // 34 lit backs of crossed hands
+        '....O.OrWWrr....rrWWrO.O....', // 35 pinkies + palms
+        '........OrrOO..OOrrO........', // 36 wrists crossing at chest
+        '..........ODDDDDDO..........', // 37 dark sleeves crossing
+        '............................', // 38 bottom margin
+        '............................', // 39
       ];
-      for (const [hx, hy, hair, freddie] of heads) {
-        // Dark-gray rim backing so even the black-haired heads pop off the
-        // black background (like the dramatically lit BoRap video heads)
-        buf.fillCircle(hx, hy, 5, EGA.DARK_GRAY);
-        buf.fillCircle(hx, hy, 4, EGA.BRIGHT_WHITE);
-        buf.hLine(hx - 3, hy - 3, 7, hair);
-        buf.hLine(hx - 4, hy - 2, 9, hair);
-        buf.hLine(hx - 4, hy - 1, 9, hair);
-        buf.setPixel(hx - 4, hy, hair);
-        buf.setPixel(hx + 4, hy, hair);
-        buf.setPixel(hx - 2, hy + 1, EGA.BLACK);
-        buf.setPixel(hx + 2, hy + 1, EGA.BLACK);
-        buf.hLine(hx - 1, hy + 3, 3, EGA.BRIGHT_RED);
-        if (freddie) {
-          buf.hLine(hx - 1, hy + 2, 3, EGA.BLACK);
+
+      const ox = ix + ((iw - 28) >> 1);
+      const oy = iy + ((ih - borapArt.length) >> 1);
+      for (let row = 0; row < borapArt.length; row++) {
+        const py = oy + row;
+        if (py < iy || py >= iy + ih) continue;
+        const line = borapArt[row];
+        for (let col = 0; col < line.length; col++) {
+          const px = ox + col;
+          if (px < ix || px >= ix + iw) continue;
+          const c = BORAP_COLORS[line[col]];
+          if (c !== undefined) {
+            buf.setPixel(px, py, c);
+          }
         }
       }
-      // Brian's extra curls on top
-      buf.setPixel(cx - 2, topY - 5, EGA.BLACK);
-      buf.setPixel(cx + 2, topY - 5, EGA.BLACK);
-      buf.setPixel(cx, topY - 6, EGA.BLACK);
       break;
     }
     case 3: {
