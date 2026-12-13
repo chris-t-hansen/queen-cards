@@ -873,8 +873,8 @@ export function drawCardBack(
       // Short crank arms angled out from the hub toward her feet
       buf.line(cx - 2, hubY + 1, cx - 4, hubY + 3, EGA.BLACK);
       buf.line(cx + 2, hubY + 1, cx + 4, hubY + 3, EGA.BLACK);
-      // (The saddle + seat post are drawn after the legs, tucked into the V
-      // where her thighs part - see below.)
+      // (The saddle + seat post are drawn after the legs, in the window
+      // between them - see below.)
       // --- Her legs (salmon skin, black keylines, red cel shade),
       // splaying out from the brief hem down to the socks ---
       const sockTop = iy + ih - 13;
@@ -899,19 +899,12 @@ export function drawCardBack(
           if (i - o + 1 >= 4) buf.setPixel(cx + i, ly, EGA.BRIGHT_WHITE); // sheen
         }
       }
-      // --- Upper thighs: her legs continue right up to the brief hem.
-      // Under the seat the thighs press together (the brief's rear seam
-      // carries on down between them for two rows), then they part
-      // around the saddle. This closes the old white gap between the
-      // bikini and the legs. ---
-      buf.fillRect(cx - 3, iy + 14, 3, 2, EGA.BRIGHT_RED); // left thigh
-      buf.fillRect(cx + 1, iy + 14, 3, 2, EGA.BRIGHT_RED); // right thigh
-      buf.vLine(cx, iy + 14, 2, EGA.BLACK); // rear seam between them
-      // --- The saddle, peeking up between her parting thighs: a narrow
-      // nose, a wider body, then the chrome post down to the tire. ---
-      buf.hLine(cx - 1, iy + 16, 3, EGA.BLACK); // saddle nose
-      buf.hLine(cx - 2, iy + 17, 5, EGA.BLACK); // saddle body
-      buf.fillRect(cx - 1, iy + 18, 2, 4, EGA.DARK_GRAY); // seat post
+      // --- The saddle sits just below the brief with a small white gap
+      // so it never merges into the bikini: a narrow nose row, a wider
+      // body band, then the chrome seat post down toward the tire. ---
+      buf.hLine(cx - 3, iy + 15, 7, EGA.BLACK); // saddle nose
+      buf.fillRect(cx - 4, iy + 16, 9, 2, EGA.BLACK); // saddle body
+      buf.fillRect(cx - 1, iy + 18, 2, 3, EGA.DARK_GRAY); // seat post
       // --- White socks with two black stripes (bottom of her legs) ---
       for (const sxDx of [-10, 5]) {
         buf.strokeRect(cx + sxDx, sockTop - 1, 6, 7, EGA.BLACK);
