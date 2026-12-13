@@ -630,32 +630,149 @@ export function drawCardBack(
       break;
     }
     case 4: {
-      // 5. Wembley '86: Freddie in the yellow jacket, fist raised
+      // 5. Wembley '86: THE pose - arched back mid-song, head thrown to
+      // the sky, half-mic raised in the fist, wide power stance. Yellow
+      // military jacket, white trousers with red side stripes, framed by
+      // concentric spotlight rings above the white stage lip and a black
+      // sea of 72,000 fans.
       buf.fillRect(ix, iy, iw, ih, EGA.BLUE);
-      // Flat concentric spotlight rings
-      buf.fillCircle(cx, cy, 12, EGA.BRIGHT_BLUE);
-      buf.fillCircle(cx, cy, 9, EGA.CYAN);
-      buf.fillCircle(cx, cy, 6, EGA.BRIGHT_CYAN);
-      // Raised arm (2px sleeve + cuff) + red-gloved fist
-      buf.line(cx + 3, cy - 3, cx + 7, iy + 5, EGA.BRIGHT_YELLOW);
-      buf.line(cx + 4, cy - 3, cx + 8, iy + 5, EGA.BROWN);
-      buf.fillRect(cx + 6, iy + 2, 4, 4, EGA.BRIGHT_RED);
-      buf.strokeRect(cx + 6, iy + 2, 4, 4, EGA.BLACK);
-      // Head: black hair, white face, mustache
-      buf.fillRect(cx - 3, cy - 12, 7, 3, EGA.BLACK);
-      buf.fillRect(cx - 2, cy - 10, 5, 5, EGA.BRIGHT_WHITE);
-      buf.setPixel(cx - 1, cy - 8, EGA.BLACK);
-      buf.setPixel(cx + 1, cy - 8, EGA.BLACK);
-      buf.hLine(cx - 1, cy - 6, 3, EGA.BLACK);
-      // Yellow military jacket with brown stripes
-      buf.fillRect(cx - 6, cy - 4, 13, 11, EGA.BRIGHT_YELLOW);
-      buf.strokeRect(cx - 6, cy - 4, 13, 11, EGA.BLACK);
-      buf.hLine(cx - 5, cy - 1, 11, EGA.BROWN);
-      buf.hLine(cx - 5, cy + 3, 11, EGA.BROWN);
-      // White trousers with red stripe
-      const pTop = cy + 7;
-      buf.fillRect(cx - 4, pTop, 9, ih - (pTop - iy), EGA.BRIGHT_WHITE);
-      buf.vLine(cx - 4, pTop, ih - (pTop - iy), EGA.BRIGHT_RED);
+      buf.fillCircle(cx, cy - 3, 12, EGA.BRIGHT_BLUE);
+      buf.fillCircle(cx, cy - 3, 9, EGA.CYAN);
+      buf.fillCircle(cx, cy - 3, 6, EGA.BRIGHT_CYAN);
+      // White stage lip + the crowd sea below it: bobbing heads, flashes
+      buf.hLine(ix, iy + 32, iw, EGA.BRIGHT_WHITE);
+      buf.fillRect(ix, iy + 35, iw, 5, EGA.BLACK);
+      for (let px = ix + 1; px < ix + iw - 1; px += 3) {
+        buf.setPixel(px, iy + 34, EGA.BRIGHT_WHITE); // heads
+        if ((px - ix) % 6 === 1) buf.setPixel(px, iy + 33, EGA.BRIGHT_WHITE); // hands
+      }
+      buf.setPixel(ix + 4, iy + 37, EGA.BRIGHT_WHITE); // camera flash
+      buf.setPixel(ix + iw - 6, iy + 36, EGA.BRIGHT_WHITE);
+
+      const fy = iy + 2;
+      // --- Head thrown back at the top-right: chin thrust skyward as the
+      // topmost white pixels, the mustache under it, the eye lower still,
+      // and dark hair hanging down the back of the head ---
+      buf.setPixel(cx + 3, fy, EGA.BLACK);
+      buf.hLine(cx + 4, fy, 3, EGA.BRIGHT_WHITE); // chin - topmost
+      buf.hLine(cx + 7, fy, 2, EGA.BLACK); // hair
+      buf.setPixel(cx + 3, fy + 1, EGA.BLACK);
+      buf.hLine(cx + 4, fy + 1, 3, EGA.BRIGHT_WHITE); // mouth / face
+      buf.hLine(cx + 7, fy + 1, 2, EGA.BLACK);
+      buf.setPixel(cx + 3, fy + 2, EGA.BLACK);
+      buf.hLine(cx + 4, fy + 2, 2, EGA.BLACK); // the mustache
+      buf.setPixel(cx + 6, fy + 2, EGA.BRIGHT_WHITE);
+      buf.hLine(cx + 7, fy + 2, 2, EGA.BLACK);
+      // Jaw underside jutting up-left, hair hanging down the back
+      buf.setPixel(cx + 2, fy + 3, EGA.BLACK);
+      buf.hLine(cx + 3, fy + 3, 2, EGA.BRIGHT_WHITE);
+      buf.hLine(cx + 5, fy + 3, 4, EGA.BLACK);
+      // Standing military collar (brown-piped)
+      buf.setPixel(cx + 3, fy + 4, EGA.BROWN);
+      buf.hLine(cx + 4, fy + 4, 3, EGA.BRIGHT_YELLOW);
+      buf.setPixel(cx + 7, fy + 4, EGA.BROWN);
+      // --- The mic arm: elbow tucked at the ribs, outlined forearm
+      // rising diagonally to the fist just below face height, mic ball
+      // standing on the knuckles, cable swinging down ---
+      buf.fillRect(cx - 12, fy + 3, 2, 2, EGA.BLACK); // mic ball
+      buf.fillRect(cx - 13, fy + 5, 5, 3, EGA.BLACK); // fist outline
+      buf.fillRect(cx - 12, fy + 5, 3, 2, EGA.BRIGHT_WHITE); // fist
+      buf.line(cx - 6, fy + 8, cx - 10, fy + 5, EGA.BLACK); // forearm top
+      buf.line(cx - 6, fy + 9, cx - 10, fy + 6, EGA.BRIGHT_YELLOW); // fill
+      buf.line(cx - 6, fy + 10, cx - 10, fy + 7, EGA.BRIGHT_YELLOW); // fill
+      buf.line(cx - 6, fy + 11, cx - 10, fy + 8, EGA.BLACK); // forearm under
+      // Mic cable swinging down across the spotlight
+      buf.setPixel(cx - 11, fy + 9, EGA.DARK_GRAY);
+      buf.setPixel(cx - 12, fy + 10, EGA.DARK_GRAY);
+      buf.setPixel(cx - 13, fy + 11, EGA.DARK_GRAY);
+      buf.setPixel(cx - 13, fy + 12, EGA.DARK_GRAY);
+      // Far arm trailing behind the back
+      buf.setPixel(cx + 4, fy + 6, EGA.BRIGHT_YELLOW);
+      buf.setPixel(cx + 5, fy + 7, EGA.BRIGHT_YELLOW);
+      buf.setPixel(cx + 4, fy + 8, EGA.BRIGHT_YELLOW);
+      // --- The backbend torso as a leaning WEDGE BAR: narrow at the
+      // shoulders (top-right), bowing out to the chest apex (far left,
+      // where the fist lives), then tapering back right to the hips ---
+      const jacketRows: Array<[number, number, number, number, number]> = [
+        [fy + 5, cx - 2, cx - 1, cx + 2, cx + 3], // shoulders (back-right)
+        [fy + 6, cx - 4, cx - 3, cx + 2, cx + 3], // chest bowing out
+        [fy + 7, cx - 6, cx - 5, cx + 2, cx + 3],
+        [fy + 8, cx - 7, cx - 6, cx + 2, cx + 3], // chest apex (max lean)
+        [fy + 9, cx - 7, cx - 6, cx + 2, cx + 3], // chest apex
+        [fy + 10, cx - 7, cx - 6, cx + 2, cx + 3], // apex holds - deep bow
+        [fy + 11, cx - 5, cx - 4, cx + 2, cx + 3], // waist swings right
+        [fy + 12, cx - 2, cx - 1, cx + 2, cx + 3], // hem over the hip
+      ];
+      for (const [ry, lk, ya, yb, rk] of jacketRows) {
+        buf.setPixel(lk, ry, EGA.BLACK);
+        buf.hLine(ya, ry, yb - ya + 1, EGA.BRIGHT_YELLOW);
+        buf.setPixel(rk, ry, EGA.BLACK);
+      }
+      // Military strap rows across the crescent
+      buf.hLine(cx - 5, fy + 8, 8, EGA.BROWN); // chest strap
+      buf.hLine(cx - 5, fy + 10, 8, EGA.BROWN); // waist strap
+      // White trousers at the hips, under the cropped hem
+      buf.setPixel(cx - 2, fy + 13, EGA.BLACK);
+      buf.hLine(cx - 1, fy + 13, 4, EGA.BRIGHT_WHITE);
+      buf.setPixel(cx + 3, fy + 13, EGA.BLACK);
+      // --- Wide power stance: the front (left) leg lunges out to its
+      // plant while the back leg stays under the hips - red side stripe
+      // down each white trouser leg ---
+      const legRun = (x: number, y: number, dir: 1 | -1) => {
+        if (dir === 1) {
+          buf.setPixel(x, y, EGA.BRIGHT_RED);
+          buf.setPixel(x + 1, y, EGA.BRIGHT_WHITE);
+          buf.setPixel(x + 2, y, EGA.BRIGHT_WHITE);
+          buf.setPixel(x + 3, y, EGA.BRIGHT_WHITE);
+        } else {
+          buf.setPixel(x, y, EGA.BRIGHT_WHITE);
+          buf.setPixel(x + 1, y, EGA.BRIGHT_WHITE);
+          buf.setPixel(x + 2, y, EGA.BRIGHT_WHITE);
+          buf.setPixel(x + 3, y, EGA.BRIGHT_RED);
+        }
+      };
+      const frontLeg: Array<[number, number]> = [
+        [fy + 14, cx - 7],
+        [fy + 15, cx - 7],
+        [fy + 16, cx - 8],
+        [fy + 17, cx - 8],
+        [fy + 18, cx - 8],
+        [fy + 19, cx - 8],
+        [fy + 20, cx - 9],
+        [fy + 21, cx - 9],
+        [fy + 22, cx - 9],
+        [fy + 23, cx - 9],
+        [fy + 24, cx - 10],
+        [fy + 25, cx - 10],
+        [fy + 26, cx - 10],
+        [fy + 27, cx - 10],
+      ];
+      for (const [ry, ox] of frontLeg) legRun(ox, ry, 1);
+      const backLeg: Array<[number, number]> = [
+        [fy + 14, cx - 1],
+        [fy + 15, cx - 1],
+        [fy + 16, cx - 1],
+        [fy + 17, cx - 1],
+        [fy + 18, cx - 1],
+        [fy + 19, cx - 1],
+        [fy + 20, cx],
+        [fy + 21, cx],
+        [fy + 22, cx],
+        [fy + 23, cx],
+        [fy + 24, cx],
+        [fy + 25, cx],
+        [fy + 26, cx],
+      ];
+      for (const [ry, bx] of backLeg) legRun(bx, ry, -1);
+      // White sneakers with black soles; the back heel is lifted on the toe
+      buf.setPixel(cx - 12, fy + 28, EGA.BLACK);
+      buf.hLine(cx - 11, fy + 28, 4, EGA.BRIGHT_WHITE);
+      buf.setPixel(cx - 7, fy + 28, EGA.BLACK);
+      buf.hLine(cx - 12, fy + 29, 6, EGA.BLACK); // flat sole
+      buf.setPixel(cx - 1, fy + 27, EGA.BLACK);
+      buf.hLine(cx, fy + 27, 4, EGA.BRIGHT_WHITE);
+      buf.setPixel(cx + 4, fy + 27, EGA.BLACK);
+      buf.hLine(cx, fy + 28, 3, EGA.BLACK); // toe sole only - heel up
       break;
     }
     case 5: {
@@ -732,33 +849,114 @@ export function drawCardBack(
       break;
     }
     case 7: {
-      // 8. The Miracle: one surreal merged face with four eyes
-      buf.fillRect(ix, iy, iw, ih, EGA.BLACK);
-      buf.strokeRect(ix, iy, iw, ih, EGA.BRIGHT_YELLOW);
-      const fy = iy + (ih >> 1);
-      // Big white face
-      buf.fillEllipse(cx, fy + 2, 9, 11, EGA.BRIGHT_WHITE);
-      // Solid black hair canopy with a wavy scalloped edge
-      buf.fillEllipse(cx, fy - 7, 10, 6, EGA.BLACK);
-      for (let dx = -9; dx <= 9; dx += 3) {
-        buf.setPixel(cx + dx, fy - 1, EGA.BLACK);
-        buf.setPixel(cx + dx - 1, fy - 2, EGA.BLACK);
+      // 8. Fat Bottom Girls: the single-cover cyclist framed waist-down -
+      // pink bikini briefs at the top of the card, her legs and a simple
+      // bicycle (black saddle, chrome seat post, rear wheel, crank and
+      // pedals) through the middle, and black-striped white
+      // socks with dark shoes at the bottom of her legs. Plain white
+      // sleeve-photo field with a light floor band.
+      buf.fillRect(ix, iy, iw, ih, EGA.BRIGHT_WHITE);
+      // --- Light floor band along the bottom ---
+      buf.fillRect(ix, iy + ih - 3, iw, 3, EGA.LIGHT_GRAY);
+      buf.hLine(ix, iy + ih - 3, iw, EGA.BLACK);
+      // --- The bicycle, seen from behind (drawn first, behind the legs) ---
+      // Rear wheel: 2px black tire, chrome rim ring, open white interior
+      // with crossed spokes - all legible in the window between her legs.
+      const hubY = iy + ih - 11;
+      buf.fillCircle(cx, hubY, 7, EGA.BLACK);
+      buf.fillCircle(cx, hubY, 5, EGA.LIGHT_GRAY);
+      buf.fillCircle(cx, hubY, 4, EGA.BRIGHT_WHITE);
+      buf.line(cx - 3, hubY - 3, cx + 3, hubY + 3, EGA.DARK_GRAY);
+      buf.line(cx + 3, hubY - 3, cx - 3, hubY + 3, EGA.DARK_GRAY);
+      buf.fillCircle(cx, hubY, 1, EGA.DARK_GRAY);
+      buf.setPixel(cx, hubY, EGA.BLACK);
+      // Short crank arms angled out from the hub toward her feet
+      buf.line(cx - 2, hubY + 1, cx - 4, hubY + 3, EGA.BLACK);
+      buf.line(cx + 2, hubY + 1, cx + 4, hubY + 3, EGA.BLACK);
+      // (The saddle + seat post are drawn after the legs, tucked into the V
+      // where her thighs part - see below.)
+      // --- Her legs (salmon skin, black keylines, red cel shade),
+      // splaying out from the brief hem down to the socks ---
+      const sockTop = iy + ih - 13;
+      const legTop = iy + 12;
+      for (let ly = legTop; ly <= sockTop - 1; ly++) {
+        const t = (ly - legTop) / Math.max(1, sockTop - 1 - legTop);
+        // [outer dx, inner dx] from upper thigh down to the ankle
+        let lo = -9, hi = -4; // upper thigh (extra-wide - it IS Fat Bottom Girls)
+        if (t >= 0.15) { lo = -8; hi = -4; } // full thigh
+        if (t >= 0.25) { lo = -8; hi = -5; } // lower thigh
+        if (t >= 0.45) { lo = -7; hi = -5; } // knee
+        if (t >= 0.65) { lo = -8; hi = -6; } // calf, angling outward
+        if (t >= 0.8) { lo = -9; hi = -7; } // ankle above the sock
+        const segs: Array<[number, number]> = [
+          [lo, hi],
+          [-hi, -lo],
+        ];
+        for (const [o, i] of segs) {
+          buf.hLine(cx + o - 1, ly, i - o + 3, EGA.BLACK);
+          buf.hLine(cx + o, ly, i - o + 1, EGA.BRIGHT_RED);
+          buf.setPixel(cx + o, ly, EGA.RED); // cel shade down the left
+          if (i - o + 1 >= 4) buf.setPixel(cx + i, ly, EGA.BRIGHT_WHITE); // sheen
+        }
       }
-      // FOUR eyes in a row (one between each pair of bandmates!)
-      const eyeY = fy + 1;
-      for (const dx of [-6, -2, 2, 6]) {
-        buf.setPixel(cx + dx, eyeY, EGA.BLACK);
-        buf.setPixel(cx + dx, eyeY - 1, EGA.BLACK);
+      // --- Upper thighs: her legs continue right up to the brief hem.
+      // Under the seat the thighs press together (the brief's rear seam
+      // carries on down between them for two rows), then they part
+      // around the saddle. This closes the old white gap between the
+      // bikini and the legs. ---
+      buf.fillRect(cx - 3, iy + 14, 3, 2, EGA.BRIGHT_RED); // left thigh
+      buf.fillRect(cx + 1, iy + 14, 3, 2, EGA.BRIGHT_RED); // right thigh
+      buf.vLine(cx, iy + 14, 2, EGA.BLACK); // rear seam between them
+      // --- The saddle, peeking up between her parting thighs: a narrow
+      // nose, a wider body, then the chrome post down to the tire. ---
+      buf.hLine(cx - 1, iy + 16, 3, EGA.BLACK); // saddle nose
+      buf.hLine(cx - 2, iy + 17, 5, EGA.BLACK); // saddle body
+      buf.fillRect(cx - 1, iy + 18, 2, 4, EGA.DARK_GRAY); // seat post
+      // --- White socks with two black stripes (bottom of her legs) ---
+      for (const sxDx of [-10, 5]) {
+        buf.strokeRect(cx + sxDx, sockTop - 1, 6, 7, EGA.BLACK);
+        buf.fillRect(cx + sxDx + 1, sockTop, 4, 5, EGA.BRIGHT_WHITE);
+        buf.hLine(cx + sxDx + 1, sockTop + 1, 4, EGA.BLACK);
+        buf.hLine(cx + sxDx + 1, sockTop + 3, 4, EGA.BLACK);
       }
-      // Nose, mustache, big red smile with upturned corners
-      buf.setPixel(cx, fy + 4, EGA.BLACK);
-      buf.setPixel(cx, fy + 5, EGA.BLACK);
-      buf.hLine(cx - 2, fy + 7, 5, EGA.BLACK);
-      buf.setPixel(cx - 3, fy + 7, EGA.BLACK);
-      buf.setPixel(cx + 3, fy + 7, EGA.BLACK);
-      buf.hLine(cx - 3, fy + 9, 7, EGA.BRIGHT_RED);
-      buf.setPixel(cx - 3, fy + 8, EGA.BRIGHT_RED);
-      buf.setPixel(cx + 3, fy + 8, EGA.BRIGHT_RED);
+      // --- Dark leather shoes with black soles, toes out on the pedals ---
+      const shoeY = sockTop + 5;
+      const pedalY = shoeY + 3;
+      buf.fillRect(cx - 11, shoeY, 6, 3, EGA.BROWN);
+      buf.fillRect(cx + 6, shoeY, 6, 3, EGA.BROWN);
+      buf.hLine(cx - 11, shoeY + 2, 6, EGA.BLACK); // soles
+      buf.hLine(cx + 6, shoeY + 2, 6, EGA.BLACK);
+      buf.setPixel(cx - 12, shoeY + 1, EGA.BROWN); // toe caps
+      buf.setPixel(cx - 12, shoeY + 2, EGA.BROWN);
+      buf.setPixel(cx + 12, shoeY + 1, EGA.BROWN);
+      buf.setPixel(cx + 12, shoeY + 2, EGA.BROWN);
+      // Gray metal pedals: a slab under each forefoot, poking past the toe
+      buf.fillRect(cx - 12, pedalY, 2, 2, EGA.DARK_GRAY);
+      buf.fillRect(cx + 11, pedalY, 2, 2, EGA.DARK_GRAY);
+      buf.fillRect(cx - 10, pedalY, 4, 2, EGA.DARK_GRAY);
+      buf.fillRect(cx + 7, pedalY, 4, 2, EGA.DARK_GRAY);
+      // --- The pink bikini briefs, riding at the top of the card ---
+      const briefRows: Array<[number, number]> = [
+        [3, 6], // waistband
+        [4, 7],
+        [5, 8], // fullest cut over the hips
+        [6, 8],
+        [7, 8],
+        [8, 8],
+        [9, 7],
+        [10, 6],
+        [11, 5], // hem tapering in toward the legs
+        [12, 4], // crotch hem
+      ];
+      buf.hLine(cx - 7, iy + 2, 15, EGA.BLACK); // top cap
+      for (const [by, hw] of briefRows) {
+        buf.hLine(cx - hw - 1, iy + by, hw * 2 + 3, EGA.BLACK); // keyline
+        buf.hLine(cx - hw, iy + by, hw * 2 + 1, EGA.BRIGHT_MAGENTA);
+        buf.hLine(cx - hw, iy + by, Math.min(3, hw), EGA.MAGENTA); // left shade
+      }
+      buf.hLine(cx - 4, iy + 12, 9, EGA.MAGENTA); // shadow row under the seat
+      buf.hLine(cx - 5, iy + 13, 11, EGA.BLACK); // bottom hem cap
+      buf.vLine(cx, iy + 4, 8, EGA.BLACK); // center rear seam
       break;
     }
     case 8: {
