@@ -1114,7 +1114,7 @@ function drawFrontHair(buf: EgaBuffer, M: Metrics, spec: CharSpec, skin: SkinRam
  * OVER the shoulders instead of being hidden behind the bust.
  */
 function drawSideCurtains(buf: EgaBuffer, M: Metrics, spec: CharSpec): void {
-  const { cx, hairlineY, cheekHalf, shoulderY, fine } = M;
+  const { cx, hairlineY, cheekHalf, chinY, shoulderY, fine } = M;
   const h = HAIR[spec.hairColor];
   const isBig = spec.hair === 'big-curls';
   // outer rail distance past the cheek edge (big-curls flares wider)
@@ -1132,6 +1132,26 @@ function drawSideCurtains(buf: EgaBuffer, M: Metrics, spec: CharSpec): void {
     if (fine) {
       for (const ry of [8, 13, 18, 22]) {
         buf.fillCircle(cx + s * (cheekHalf + 1), hairlineY + ry, 2, h.base);
+      }
+    }
+    // SOLID CURTAIN WALL under the cheeks: closes the hole between the
+    // tapering jaw/neck and the ringlet rails, so the hair reads as one
+    // continuous sheet from temple to shoulder. The wall hugs the face
+    // outline down the jaw, then hugs the neck below the chin — the hair
+    // is only "hidden" directly behind the neck itself.
+    const wallTop = hairlineY + (fine ? 7 : 5);
+    const wallBot = shoulderY + 2;
+    const wallOuter = cheekHalf + off - 1;
+    for (let yy = wallTop; yy <= wallBot; yy++) {
+      let wallInner: number;
+      if (yy <= chinY) {
+        const t = (yy - hairlineY) / Math.max(1, chinY - hairlineY);
+        wallInner = faceHalfWidth(M, spec, t) + 2; // just outside the face outline
+      } else {
+        wallInner = fine ? 5 : 4; // just outside the neck outline
+      }
+      for (let px = wallInner; px <= wallOuter; px++) {
+        buf.setPixel(cx + s * px, yy, h.base);
       }
     }
   }

@@ -408,7 +408,8 @@ export function drawOpponentSelectScreen(
   // hovering must NOT make characters talk (too distracting mid-selection)
   const bubbleTargetId = activeBubble?.charId ?? null;
   if (bubbleTargetId) {
-    const pRect = portraitRects.find((p) => p.id === bubbleTargetId)?.rect;
+    const pIdx = portraitRects.findIndex((p) => p.id === bubbleTargetId);
+    const pRect = pIdx >= 0 ? portraitRects[pIdx].rect : undefined;
     const ch = CHARACTER_ROSTER.find((c) => c.id === bubbleTargetId);
     if (pRect && ch) {
       const isRej = activeBubble?.charId === ch.id && activeBubble.isRejected;
@@ -423,16 +424,22 @@ export function drawOpponentSelectScreen(
       } else {
         subtitle = ch.era;
       }
+      // Top row: bubble drops BELOW the portrait (classic Hoyle look).
+      // Rows 2 & 3: bubble floats ABOVE the speaker's head with the tail
+      // pointing down at them, so their own face stays visible while talking
+      // (a below-bubble would bury the faces in the row underneath).
+      const row = Math.floor((pIdx % 9) / 3);
+      const placeBelow = row === 0;
       drawSpeechBubble(
         buf,
         pRect.x + (pRect.w >> 1),
-        pRect.y + pRect.h,
+        placeBelow ? pRect.y + pRect.h : pRect.y,
         ch.shortName,
         bubbleText,
         {
           accent: isRej ? EGA.RED : EGA.BLUE,
           subtitle,
-          preferBelow: true,
+          preferBelow: placeBelow,
           bottomLimit: 184,
         }
       );

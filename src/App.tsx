@@ -104,10 +104,15 @@ export default function App() {
     let activeModal: { title: string; lines: string[]; btnRect: Rect | null } | null = null;
 
     // Opponent-select Hoyle speech bubble & angry/hurt/shocked rejection state
+    // (sad faces auto-revert to normal after REJECT_FACE_TTL_MS)
+    const REJECT_FACE_TTL_MS = 3500;
     let rejectedEmotions: Record<string, PortraitEmotion> = {};
+    let rejectedEmotionTtl: Record<string, number> = {};
     let selectBubble: (SelectBubbleState & { ttlMs: number }) | null = null;
 
     // In-game idle banter & duplicate-character argument scheduler
+    // (chatter only fires after a long IDLE_CHAT_MS pause with NO input at all)
+    const IDLE_CHAT_MS = 20000;
     let idlePauseMs = 0;
     let banterQueue: Array<{ speaker: CharacterProfile; text: string }> = [];
     let activeTableBubble: { speaker: CharacterProfile; text: string; ttlMs: number } | null = null;
@@ -130,7 +135,7 @@ export default function App() {
       activeEngine.init(makeGameContext());
       screen = 'playing';
       menuState.openMenu = null;
-      idlePauseMs = 2000;
+      idlePauseMs = 0;
       banterQueue = [];
       activeTableBubble = null;
       soundEngine.playTrack(trackForGame(entry.id));
@@ -147,6 +152,7 @@ export default function App() {
         selectedOpponentIds = defaults.slice(0, entry.minOpponents);
       }
       rejectedEmotions = {};
+      rejectedEmotionTtl = {};
       selectBubble = null;
       screen = 'opponent-select';
       menuState.openMenu = null;
@@ -228,6 +234,8 @@ export default function App() {
       const p = projectPointer(e.clientX, e.clientY);
       hoverX = p.x;
       hoverY = p.y;
+      // Moving the mouse counts as activity — postpone idle banter
+      if (screen === 'playing') idlePauseMs = 0;
     };
 
     const onPointerDown = (e: PointerEvent) => {
@@ -317,8 +325,10 @@ export default function App() {
             const ch = getCharacterById(p.id);
             if (selectedOpponentIds.includes(p.id)) {
               // Unselected! Trigger classic Hoyle angry/hurt/shocked face & indignant bubble!
+              // (the sad face fades back to normal after a few seconds)
               selectedOpponentIds = selectedOpponentIds.filter((id) => id !== p.id);
               rejectedEmotions[p.id] = ch.rejectedEmotion;
+              rejectedEmotionTtl[p.id] = REJECT_FACE_TTL_MS;
               selectBubble = {
                 charId: p.id,
                 text: ch.rejectedQuip,
@@ -329,11 +339,13 @@ export default function App() {
             } else {
               soundEngine.playClick();
               delete rejectedEmotions[p.id];
+              delete rejectedEmotionTtl[p.id];
               if (selectedOpponentIds.length >= selectedGame.maxOpponents) {
                 // Bumping out oldest opponent makes THEM indignant too!
                 const bumpedId = selectedOpponentIds[0];
                 const bumpedChar = getCharacterById(bumpedId);
                 rejectedEmotions[bumpedId] = bumpedChar.rejectedEmotion;
+                rejectedEmotionTtl[bumpedId] = REJECT_FACE_TTL_MS;
                 selectedOpponentIds = [...selectedOpponentIds.slice(1), p.id];
               } else {
                 selectedOpponentIds = [...selectedOpponentIds, p.id];
@@ -395,6 +407,14 @@ export default function App() {
             selectBubble.ttlMs -= dtMs;
             if (selectBubble.ttlMs <= 0) selectBubble = null;
           }
+          // Rejected (sad/angry) faces revert to normal after their TTL
+          for (const id of Object.keys(rejectedEmotions)) {
+            rejectedEmotionTtl[id] = (rejectedEmotionTtl[id] ?? 0) - dtMs;
+            if (rejectedEmotionTtl[id] <= 0) {
+              delete rejectedEmotions[id];
+              delete rejectedEmotionTtl[id];
+            }
+          }
           drawOpponentSelectScreen(
             buf,
             selectedGame,
@@ -424,7 +444,7 @@ export default function App() {
                 }
               } else {
                 idlePauseMs += dtMs;
-                if (idlePauseMs >= 5800) {
+                if (idlePauseMs >= IDLE_CHAT_MS) {
                   idlePauseMs = 0;
                   const seq = buildIdleBanterSequence(gCtx.opponents);
                   if (seq.length > 0) {

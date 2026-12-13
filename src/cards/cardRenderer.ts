@@ -61,16 +61,19 @@ const SUIT_ICON_GRIDS: Record<Suit, string[]> = {
     'RRRRR....',
     '.RRR.....',
   ],
+  // Roger's snare drum: a wide V of drumsticks over a white head, chrome
+  // rim, solid red shell with yellow lug dots, and splayed legs — one
+  // strong silhouette instead of the old hard-to-read stripe stack.
   drums: [
+    'B.......B',
+    '.B.....B.',
     '..B...B..',
-    '...B.B...',
-    '....B....',
-    '.YYYYYYY.',
+    '..WWWWW..',
     '.WWWWWWW.',
-    'RRRRRRRRR',
-    'RYRYRYRYR',
-    'RRRRRRRRR',
-    '.YYYYYYY.',
+    '.KKKKKKK.',
+    '.RRYRYRR.',
+    '.RRRRRRR.',
+    '..K...K..',
   ],
   microphones: [
     '..GGGGG..',
@@ -111,13 +114,13 @@ const SUIT_PIP_GRIDS: Record<Suit, string[]> = {
     '.RRR....',
   ],
   drums: [
+    'B.....B',
     '.B...B.',
-    '..B.B..',
-    '...B...',
-    '.YYYYY.',
+    '..WWW..',
     '.WWWWW.',
-    'RYRYRYR',
-    '.YYYYY.',
+    '.RRRRR.',
+    '.RYRYR.',
+    '..K.K..',
   ],
   microphones: [
     '.GGGGG.',
@@ -148,12 +151,12 @@ export function drawSuitPip(buf: EgaBuffer, suit: Suit, cx: number, cy: number):
 }
 
 /**
- * Ace centerpiece artwork - detailed cel-shaded instruments with black
- * outlines and hard-edge highlights (classic late-80s Sierra quality).
+ * Ace centerpiece artwork — each suit's instrument drawn BIG and dead-center
+ * so the symbol is instantly readable at a glance (classic late-80s Sierra
+ * quality): strong silhouettes, black keylines, hard-edge cel shading.
  */
 function drawAceArtwork(buf: EgaBuffer, suit: Suit, x: number, y: number, w: number, h: number): void {
   const cx = x + (w >> 1);
-  const cy = y + (h >> 1) + 2;
 
   // Decorative gold-tipped frame inside the Ace
   const frameCol = isRedSuit(suit) ? EGA.RED : EGA.BLACK;
@@ -163,87 +166,109 @@ function drawAceArtwork(buf: EgaBuffer, suit: Suit, x: number, y: number, w: num
   buf.setPixel(x + 5, y + h - 7, EGA.BRIGHT_YELLOW);
   buf.setPixel(x + w - 6, y + h - 7, EGA.BRIGHT_YELLOW);
 
+  // Art window strictly inside the frame (25 usable rows)
+  const fy = y + 13;
+
   if (suit === 'guitars') {
-    // Brian May's Red Special, standing tall
-    buf.vLine(cx - 1, y + 14, cy + 4 - (y + 14), EGA.BROWN);
-    buf.vLine(cx, y + 14, cy + 4 - (y + 14), EGA.BLACK);
-    for (let fy = y + 16; fy < cy + 2; fy += 3) buf.setPixel(cx - 1, fy, EGA.BRIGHT_YELLOW);
-    buf.fillRect(cx - 3, y + 10, 5, 5, EGA.BLACK);
-    buf.setPixel(cx - 2, y + 11, EGA.BRIGHT_WHITE);
-    buf.setPixel(cx + 1, y + 13, EGA.BRIGHT_WHITE);
-    buf.fillEllipse(cx, cy + 7, 8, 7, EGA.BLACK);
-    buf.fillEllipse(cx - 1, cy + 7, 7, 6, EGA.BRIGHT_RED);
-    buf.fillEllipse(cx + 1, cy + 7, 6, 5, EGA.RED);
-    buf.fillEllipse(cx, cy + 8, 3, 4, EGA.BLACK);
-    buf.hLine(cx - 2, cy + 5, 5, EGA.BRIGHT_WHITE);
-    buf.hLine(cx - 2, cy + 7, 5, EGA.BRIGHT_WHITE);
-    buf.hLine(cx - 2, cy + 9, 5, EGA.LIGHT_GRAY);
-    buf.hLine(cx - 2, cy + 12, 5, EGA.BRIGHT_WHITE);
-    // Silver sixpence coin pick (kept clear of the frame and neck)
-    buf.fillCircle(cx - 8, cy - 6, 3, EGA.DARK_GRAY);
-    buf.fillCircle(cx - 8, cy - 6, 2, EGA.LIGHT_GRAY);
-    buf.setPixel(cx - 9, cy - 7, EGA.BRIGHT_WHITE);
+    // === ACE OF GUITARS: Brian's Red Special, slung diagonal like the pip ===
+    // (a diagonal neck + small body is the instantly-recognizable guitar pose)
+    const fx = x + 7;
+    // Headstock up top-right: black with white tuner buttons
+    buf.fillRect(fx + 15, fy, 4, 5, EGA.BLACK);
+    buf.setPixel(fx + 16, fy + 1, EGA.BRIGHT_WHITE);
+    buf.setPixel(fx + 17, fy + 3, EGA.BRIGHT_WHITE);
+    // Neck: 3px brown diagonal with black bass edge, yellow fret dots
+    buf.line(fx + 15, fy + 5, fx + 9, fy + 13, EGA.BROWN);
+    buf.line(fx + 16, fy + 5, fx + 10, fy + 13, EGA.BROWN);
+    buf.line(fx + 17, fy + 5, fx + 11, fy + 13, EGA.BLACK);
+    buf.setPixel(fx + 13, fy + 7, EGA.BRIGHT_YELLOW);
+    buf.setPixel(fx + 11, fy + 10, EGA.BRIGHT_YELLOW);
+    // Silver string running down the neck
+    buf.line(fx + 16, fy + 6, fx + 10, fy + 13, EGA.LIGHT_GRAY);
+    // Double-cutaway horns flanking where the neck joins
+    buf.fillCircle(fx + 1, fy + 14, 2, EGA.BLACK);
+    buf.fillCircle(fx + 10, fy + 13, 2, EGA.BLACK);
+    // Body: black keyline, bright-red face, red cel shadow
+    buf.fillEllipse(fx + 6, fy + 18, 6, 5, EGA.BLACK);
+    buf.fillEllipse(fx + 5, fy + 18, 5, 4, EGA.BRIGHT_RED);
+    buf.fillEllipse(fx + 8, fy + 19, 3, 3, EGA.RED);
+    // White Burns Tri-Sonic pickups along the neck line + bridge
+    buf.fillRect(fx + 4, fy + 16, 2, 2, EGA.BRIGHT_WHITE);
+    buf.fillRect(fx + 7, fy + 18, 2, 2, EGA.BRIGHT_WHITE);
+    buf.fillRect(fx + 3, fy + 21, 2, 1, EGA.BRIGHT_WHITE);
   } else if (suit === 'drums') {
-    // Roger Taylor's Ludwig kit
-    buf.vLine(cx - 6, y + 19, 6, EGA.DARK_GRAY);
-    buf.fillEllipse(cx - 6, y + 17, 4, 1, EGA.BRIGHT_YELLOW);
-    buf.vLine(cx + 6, y + 19, 6, EGA.DARK_GRAY);
-    buf.fillEllipse(cx + 6, y + 17, 4, 1, EGA.BRIGHT_YELLOW);
-    buf.line(cx - 5, y + 12, cx + 5, y + 15, EGA.BROWN);
-    buf.line(cx + 5, y + 12, cx - 5, y + 15, EGA.BROWN);
-    buf.fillCircle(cx, cy + 7, 8, EGA.BLACK);
-    buf.fillCircle(cx, cy + 7, 7, EGA.RED);
-    buf.fillCircle(cx, cy + 7, 5, EGA.BRIGHT_WHITE);
-    drawText(buf, 'Q', cx, cy + 4, { color: EGA.RED, align: 'center' });
-    const lugs: Array<[number, number]> = [
-      [-6, -2], [6, -2], [-6, 2], [6, 2], [-4, -5], [4, -5], [-4, 5], [4, 5],
-    ];
-    for (const [dx, dy] of lugs) buf.setPixel(cx + dx, cy + 7 + dy, EGA.BRIGHT_YELLOW);
+    // === ACE OF DRUMS: Roger's Ludwig snare, unmistakable ===
+    // V drumsticks (brown, round tips) raised over the head
+    buf.fillRect(x + 7, fy, 2, 2, EGA.BROWN);
+    buf.fillRect(x + 24, fy, 2, 2, EGA.BROWN);
+    buf.line(x + 8, fy + 2, cx - 2, fy + 6, EGA.BROWN);
+    buf.line(x + 25, fy + 2, cx + 2, fy + 6, EGA.BROWN);
+    // White head: black-rimmed ellipse seen from slightly above
+    buf.fillEllipse(cx, fy + 9, 8, 3, EGA.BLACK);
+    buf.fillEllipse(cx, fy + 9, 7, 2, EGA.BRIGHT_WHITE);
+    // Solid red shell with black keyline + darker cel shadow right
+    buf.fillRect(cx - 8, fy + 12, 17, 9, EGA.BLACK);
+    buf.fillRect(cx - 7, fy + 12, 15, 8, EGA.BRIGHT_RED);
+    buf.fillRect(cx + 3, fy + 12, 5, 8, EGA.RED);
+    // Yellow tension lugs down both sides
+    for (const ly of [13, 16, 19]) {
+      buf.fillRect(cx - 6, fy + ly, 2, 1, EGA.BRIGHT_YELLOW);
+      buf.fillRect(cx + 5, fy + ly, 2, 1, EGA.BRIGHT_YELLOW);
+    }
+    // Splayed legs with little feet
+    buf.line(cx - 6, fy + 21, cx - 8, fy + 24, EGA.BLACK);
+    buf.line(cx + 6, fy + 21, cx + 8, fy + 24, EGA.BLACK);
+    buf.setPixel(cx - 9, fy + 24, EGA.BLACK);
+    buf.setPixel(cx + 9, fy + 24, EGA.BLACK);
   } else if (suit === 'microphones') {
-    // Freddie's bottomless half-stand mic in a spotlight
-    buf.fillRect(x + 6, y + 13, w - 12, h - 20, EGA.BLACK);
-    buf.line(x + 7, y + 15, cx - 5, cy - 6, EGA.BRIGHT_YELLOW);
-    buf.line(x + 27, y + 15, cx + 5, cy - 6, EGA.BRIGHT_YELLOW);
-    buf.line(x + 7, y + 34, cx - 5, cy + 2, EGA.BRIGHT_YELLOW);
-    buf.line(x + 27, y + 34, cx + 5, cy + 2, EGA.BRIGHT_YELLOW);
-    // Little gold crown (king of Queen!)
-    buf.fillRect(cx - 9, y + 15, 5, 2, EGA.BRIGHT_YELLOW);
-    buf.setPixel(cx - 9, y + 14, EGA.BRIGHT_YELLOW);
-    buf.setPixel(cx - 7, y + 13, EGA.BRIGHT_YELLOW);
-    buf.setPixel(cx - 5, y + 14, EGA.BRIGHT_YELLOW);
-    // Cel-shaded silver ball
-    buf.fillCircle(cx + 3, cy - 5, 5, EGA.LIGHT_GRAY);
-    buf.fillCircle(cx + 1, cy - 7, 2, EGA.BRIGHT_WHITE);
-    buf.fillCircle(cx + 5, cy - 3, 3, EGA.DARK_GRAY);
-    buf.hLine(cx - 1, cy - 5, 7, EGA.BLACK);
-    buf.fillRect(cx + 1, cy + 1, 5, 2, EGA.BLACK);
-    // Half-stand pole slanting down-left (no base - it's bottomless!)
-    buf.line(cx + 2, cy + 3, cx - 6, y + 36, EGA.LIGHT_GRAY);
-    buf.line(cx + 3, cy + 3, cx - 5, y + 36, EGA.BRIGHT_WHITE);
-    buf.line(cx + 1, cy + 3, cx - 7, y + 36, EGA.DARK_GRAY);
-    buf.fillRect(cx - 7, y + 33, 4, 3, EGA.BRIGHT_RED);
+    // === ACE OF MICS: Freddie's silver ball mic under a gold crown ===
+    // Little gold crown (king of Queen!) resting on top of the ball
+    buf.fillRect(cx - 3, fy + 2, 7, 2, EGA.BRIGHT_YELLOW);
+    buf.fillRect(cx - 3, fy, 1, 2, EGA.BRIGHT_YELLOW);
+    buf.fillRect(cx, fy - 1 + 1, 1, 2, EGA.BRIGHT_YELLOW);
+    buf.fillRect(cx + 3, fy, 1, 2, EGA.BRIGHT_YELLOW);
+    buf.setPixel(cx, fy + 2, EGA.RED);
+    // Cel-shaded silver ball with black grille crosshatch
+    buf.fillCircle(cx, fy + 9, 6, EGA.BLACK);
+    buf.fillCircle(cx, fy + 9, 5, EGA.LIGHT_GRAY);
+    buf.fillCircle(cx - 2, fy + 7, 2, EGA.BRIGHT_WHITE);
+    buf.fillCircle(cx + 2, fy + 11, 3, EGA.DARK_GRAY);
+    buf.hLine(cx - 4, fy + 8, 9, EGA.BLACK);
+    buf.hLine(cx - 4, fy + 11, 9, EGA.BLACK);
+    buf.vLine(cx, fy + 5, 9, EGA.BLACK);
+    // Connector + slim stand pole
+    buf.fillRect(cx - 1, fy + 15, 3, 2, EGA.BLACK);
+    buf.vLine(cx - 1, fy + 17, 6, EGA.LIGHT_GRAY);
+    buf.vLine(cx, fy + 17, 6, EGA.DARK_GRAY);
+    // Round base
+    buf.fillRect(cx - 4, fy + 23, 9, 1, EGA.DARK_GRAY);
+    buf.fillRect(cx - 4, fy + 24, 9, 1, EGA.BLACK);
   } else {
-    // John Deacon's Fender Precision Bass: dark double-cutaway body
-    buf.vLine(cx - 1, y + 12, cy + 4 - (y + 12), EGA.BROWN);
-    buf.vLine(cx, y + 12, cy + 4 - (y + 12), EGA.BRIGHT_YELLOW);
-    // 4-in-line headstock sits right on top of the neck
-    buf.fillRect(cx - 3, y + 8, 5, 6, EGA.BLACK);
-    buf.setPixel(cx - 2, y + 9, EGA.BRIGHT_WHITE);
-    buf.setPixel(cx + 1, y + 9, EGA.BRIGHT_WHITE);
-    buf.setPixel(cx - 2, y + 11, EGA.BRIGHT_WHITE);
-    buf.setPixel(cx + 1, y + 11, EGA.BRIGHT_WHITE);
-    // Body with horns
-    buf.fillEllipse(cx - 1, cy + 7, 8, 7, EGA.BLACK);
-    buf.fillEllipse(cx - 2, cy + 7, 7, 6, EGA.DARK_GRAY);
-    buf.fillEllipse(cx, cy + 7, 6, 5, EGA.BLACK);
-    buf.fillCircle(cx - 7, cy + 2, 2, EGA.BLACK);
-    buf.fillCircle(cx + 5, cy + 2, 2, EGA.BLACK);
-    // Small white pickguard + angled split-coil pickup + chrome knobs
-    buf.fillEllipse(cx - 1, cy + 8, 3, 3, EGA.BRIGHT_WHITE);
-    buf.fillRect(cx - 3, cy + 6, 2, 2, EGA.BLACK);
-    buf.fillRect(cx + 1, cy + 9, 2, 2, EGA.BLACK);
-    buf.setPixel(cx - 7, cy + 11, EGA.LIGHT_GRAY);
-    buf.setPixel(cx - 6, cy + 13, EGA.LIGHT_GRAY);
+    // === ACE OF BASS: John Deacon's Fender Precision ===
+    // 4-in-line headstock (black, four white tuners = four strings!)
+    buf.fillRect(cx - 4, fy, 9, 5, EGA.BLACK);
+    buf.setPixel(cx - 3, fy + 1, EGA.BRIGHT_WHITE);
+    buf.setPixel(cx - 1, fy + 1, EGA.BRIGHT_WHITE);
+    buf.setPixel(cx + 1, fy + 1, EGA.BRIGHT_WHITE);
+    buf.setPixel(cx + 3, fy + 1, EGA.BRIGHT_WHITE);
+    // Long scale neck (basses are looong): fretboard + fret dots
+    buf.vLine(cx - 1, fy + 5, 9, EGA.BROWN);
+    buf.vLine(cx, fy + 5, 9, EGA.BLACK);
+    buf.setPixel(cx - 1, fy + 8, EGA.BRIGHT_YELLOW);
+    buf.setPixel(cx - 1, fy + 12, EGA.BRIGHT_YELLOW);
+    // Body: black keyline, dark-gray sunburst face, black lower shadow
+    buf.fillCircle(cx - 6, fy + 15, 2, EGA.BLACK); // horn
+    buf.fillCircle(cx + 6, fy + 15, 2, EGA.BLACK);
+    buf.fillEllipse(cx, fy + 19, 8, 6, EGA.BLACK);
+    buf.fillEllipse(cx - 1, fy + 19, 7, 5, EGA.DARK_GRAY);
+    buf.fillEllipse(cx + 3, fy + 20, 4, 3, EGA.BLACK);
+    // The P-bass signature: big WHITE pickguard
+    buf.fillEllipse(cx - 1, fy + 19, 4, 4, EGA.BRIGHT_WHITE);
+    // Split-coil pickup (two offset black blocks) + chrome knobs
+    buf.fillRect(cx - 3, fy + 17, 2, 2, EGA.BLACK);
+    buf.fillRect(cx + 1, fy + 19, 2, 2, EGA.BLACK);
+    buf.setPixel(cx - 6, fy + 22, EGA.LIGHT_GRAY);
+    buf.setPixel(cx - 5, fy + 23, EGA.LIGHT_GRAY);
   }
 }
 
