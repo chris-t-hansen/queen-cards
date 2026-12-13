@@ -682,13 +682,18 @@ export function drawCardBack(
       ];
 
       const ox = ix + ((iw - 28) >> 1);
-      const oy = iy + ((ih - frankArt.length) >> 1);
+      // Keep Frank's head inside the top edge on smaller preview cards
+      const oy = Math.max(iy - 1, iy + ((ih - frankArt.length) >> 1));
       for (let row = 0; row < frankArt.length; row++) {
+        const py = oy + row;
+        if (py < iy || py >= iy + ih) continue;
         const line = frankArt[row];
         for (let col = 0; col < line.length; col++) {
+          const px = ox + col;
+          if (px < ix || px >= ix + iw) continue;
           const c = FRANK_COLORS[line[col]];
           if (c !== undefined) {
-            buf.setPixel(ox + col, oy + row, c);
+            buf.setPixel(px, py, c);
           }
         }
       }
@@ -902,24 +907,24 @@ export function drawCardBack(
 
       const redSpecialArt = [
         '............................', // 00
-        '............KKK.............', // 01 teardrop headstock tip
-        '..........WKRrRKW...........', // 02 top tuning pegs + mahogany
-        '..........KRRRRRK...........', // 03
-        '.........WKRRWRRKW..........', // 04 mid tuners + signature glint
-        '..........KRRRRRK...........', // 05
-        '..........WKRRRKW...........', // 06 bottom tuning pegs
-        '...........KGGGK............', // 07 zero-fret / nut
-        '...........KDDDK............', // 08 ebony fretboard
-        '...........KDGDK............', // 09 fret dot
-        '...........KDDDK............', // 10
-        '...........KDGDK............', // 11 fret dot
-        '...........KDDDK............', // 12
-        '...........KDGDK............', // 13 fret dot
-        '...........KDDDK............', // 14
-        '...........KGGGK............', // 15 12th fret double dot
-        '...........KDDDK............', // 16
-        '...........KDGDK............', // 17 fret dot
-        '...........KDDDK............', // 18
+        '............................', // 01
+        '............................', // 02
+        '............................', // 03 extra top headroom for the white border
+        '............KKK.............', // 04 teardrop headstock tip
+        '..........WKRrRKW...........', // 05 top tuning pegs + mahogany
+        '..........KRRRRRK...........', // 06
+        '.........WKRRWRRKW..........', // 07 mid tuners + signature glint
+        '..........KRRRRRK...........', // 08
+        '..........WKRRRKW...........', // 09 bottom tuning pegs
+        '...........KGGGK............', // 10 zero-fret / nut
+        '...........KDDDK............', // 11 ebony fretboard
+        '...........KDGDK............', // 12 fret dot
+        '...........KDDDK............', // 13
+        '...........KDGDK............', // 14 fret dot
+        '...........KDDDK............', // 15
+        '...........KGGGK............', // 16 12th fret double dot
+        '...........KDDDK............', // 17
+        '...........KDGDK............', // 18 fret dot
         '.......KKK.KDDDK............', // 19 taller left horn top
         '......KWRKKKDDDK............', // 20 left horn + white binding
         '......KWRKKKKKKK.KKK........', // 21 right horn top
@@ -946,11 +951,15 @@ export function drawCardBack(
       const ox = ix + ((iw - 28) >> 1);
       const oy = iy + ((ih - redSpecialArt.length) >> 1);
       for (let row = 0; row < redSpecialArt.length; row++) {
+        const py = oy + row;
+        if (py < iy || py >= iy + ih) continue;
         const line = redSpecialArt[row];
         for (let col = 0; col < line.length; col++) {
+          const px = ox + col;
+          if (px < ix || px >= ix + iw) continue;
           const c = GUITAR_COLORS[line[col]];
           if (c !== undefined) {
-            buf.setPixel(ox + col, oy + row, c);
+            buf.setPixel(px, py, c);
           }
         }
       }
