@@ -614,49 +614,51 @@ export function drawCardBack(
       };
 
       const freddieLiveAid = [
-        '............................', // 00
-        '......................KKK...', // 01 raised right fist top
-        '............KKKK.....KrrRK..', // 02 head crown + fist
-        '...........KKDDKK....KrrOK..', // 03 hair sheen + wrist
-        '...........KKKKKK...KrrRK...', // 04 back of head + forearm
-        '...........KKKKKrK.KrrRK....', // 05 head + profile + gap + forearm
-        '...........KKKKrGK.KrrK.....', // 06 ear/mic glint + elbow
-        '............KKrrK.KrrK......', // 07 neck + upper arm
-        '.........KKrrKWWKKWK........', // 08 shoulders + black studded armband
-        '........KrrrKWWWKrrrK.......', // 09 racerback cutouts + lit shoulders
-        '.......KrrRKWWWWKrrRK.......', // 10 left deltoid + racerback + right arm
-        '.......KrrKWWWWWWKrK........', // 11 left arm + white tank widens
-        '.......KrKKWWWWWWKK.........', // 12 white tank back
-        '........KKKWWWWWWGK.........', // 13
-        '..........KWWWWWWGK.........', // 14
-        '..........KWWWWWWGK.........', // 15
-        '..........KWWWWWWGK.........', // 16
-        '..........KGGWWWWGK.........', // 17 subtle tuck shadow
-        '..........KWKWKWKWK.........', // 18 iconic studded belt
-        '..........KccCcCccK.........', // 19 light-wash jeans waistband
-        '.........KcccCccccGK........', // 20 hips
-        '.........KcccCcGOGcK........', // 21 right back pocket patch
-        '.........KcccCccCGcK........', // 22 seat of jeans
-        '.........KcccCccccGK........', // 23
-        '.........KcccKCcccGK........', // 24 legs split
-        '........KcccGK.KcccGK.......', // 25 wide power stance
-        '........KcccGK.KcccGK.......', // 26
-        '.......KcccGK...KcccGK......', // 27
-        '.......KcccGK...KcccGK......', // 28
-        '......KcccGK.....KcccGK.....', // 29
-        '......KcccGK.....KcccGK.....', // 30
-        '.....KcccGK.......KcccGK....', // 31
-        '.....KcccGK.......KcccGK....', // 32
-        '....KcccGK.........KcccGK...', // 33 exits cleanly at bottom frame
+        '.........................KKKK.', // 00 raised fist breaks into right border
+        '........................KrrrKK', // 01 fist knuckles
+        '...........KKKK........KrrROK.', // 02 head crown + fist base
+        '..........KKDDKK......KrrRK...', // 03 hair sheen + wrist
+        '..........KKKKKK.....KrrRK....', // 04 back of head + forearm
+        '..........KKKKKrK...KrrRK.....', // 05 head + profile + forearm
+        '..........KKKKrGK..KrrRK......', // 06 ear/mic glint + elbow
+        '...........KKrrKK.KrrRK.......', // 07 neck + upper arm
+        '........KrrWWrrWWKWKrK........', // 08 BOTH white tank straps + black armband
+        '.......KrrRKWWWWKrrRK.........', // 09 symmetric racerback cutouts + shoulders
+        '.......KrrKWWWWWWKrK..........', // 10 left arm + white tank widens
+        '.......KrrKWWWWWWKK...........', // 11
+        '.......KrKKWWWWWWGK...........', // 12 white tank back
+        '........KKKWWWWWWGK...........', // 13
+        '..........KWWWWWWGK...........', // 14
+        '..........KWWWWWWGK...........', // 15
+        '..........KWWWWWWGK...........', // 16
+        '..........KGGWWWWGK...........', // 17 subtle tuck shadow
+        '..........KWKWKWKWK...........', // 18 iconic studded belt
+        '..........KcccccccK...........', // 19 light-wash jeans waistband
+        '.........KccccccccGK..........', // 20 hips
+        '.........KcccccGOGcK..........', // 21 right back pocket patch
+        '.........KcccGccGGcK..........', // 22 softened light-gray seam + pocket
+        '.........KcccGccccGK..........', // 23 subtle seam above leg split
+        '.........KcccKGcccGK..........', // 24 legs split
+        '........KcccGK.KcccGK.........', // 25 wide power stance
+        '........KcccGK.KcccGK.........', // 26
+        '.......KcccGK...KcccGK........', // 27
+        '.......KcccGK...KcccGK........', // 28
+        '......KcccGK.....KcccGK.......', // 29
+        '......KcccGK.....KcccGK.......', // 30
+        '.....KcccGK.......KcccGK......', // 31
+        '.....KcccGK.......KcccGK......', // 32
+        '....KcccGK.........KcccGK.....', // 33 exits cleanly at bottom frame
       ];
 
       for (let row = 0; row < freddieLiveAid.length; row++) {
         const py = oy + row;
-        if (py < iy || py >= iy + ih) continue;
+        if (py < y + 1 || py >= iy + ih) continue;
         const line = freddieLiveAid[row];
         for (let col = 0; col < line.length; col++) {
           const px = ox + col;
-          if (px < ix || px >= ix + iw) continue;
+          // Allow Freddie's raised fist to break 1-2px into the right white border
+          // while preserving the outer black card outline at x + w - 1.
+          if (px < ix || px >= x + w - 1) continue;
           const c = LIVEAID_COLORS[line[col]];
           if (c !== undefined) {
             buf.setPixel(px, py, c);
@@ -777,54 +779,56 @@ export function drawCardBack(
       };
 
       const frankArt = [
-        '............................', // 00
-        '............................', // 01
-        '...........KKKKKK...........', // 02 top of domed cranium
-        '.........KKDGWWGDKK.........', // 03 metallic crown highlight
-        '........KDGWWWWGGDDK........', // 04
-        '.......KDGGWWWWWGGDDK.......', // 05 forehead sheen
-        '......KDGGWGGGGGGDGDDK......', // 06 weathered metal texture
-        '......KDGGGGGGGGDGGDDK......', // 07
-        '.....KDGGWGGGGGGGDDGDDK.....', // 08
-        '.....KDGGGGGGGGGGGGDDDK.....', // 09
-        '.....KDGGGGGGWWGGGGGDDK.....', // 10 brow ridge
-        '.....KDGGKKKGWGDKKKDDDK.....', // 11 arched eye socket tops
-        '.....KDGKKKKKWGKKKKKDDK.....', // 12 deep black eye sockets
-        '.....KDGKWrRKWGKWrRKDDK.....', // 13 glowing red eyes + white glint
-        '.....KDGKrKrKWGKrKrKDDK.....', // 14 black pupils + bright red iris
-        '.....KDGKRRKKWGKRRKKDDK.....', // 15 lower eye socket rims
-        '...KKKDGDDGGGWGDGGDDDDKKK...', // 16 cheekbones + cup ear tops
-        '..KGGKDGGGGGGWGDGGGGDDKGGK..', // 17 long nose bridge + ear rims
-        '..KDKKDGGGGGGWGDGGGGDDKKDK..', // 18 hollow mechanical cup ears
-        '..KDKKDDGGGGWWGGDGGDDDKKDK..', // 19 nose tip flares
-        '..KDKKDDGGGDKKKKDGGDDDKKDK..', // 20 shadowed nostrils / underside
-        '...KDKDDGGGGGDDGGGGDDDKDK...', // 21 philtrum + lower ear taper
-        '....KKDDGGGDGWGDDGGDDDKK....', // 22 upper lip highlight
-        '.....KDDGGDKKKKKKDGDDDK.....', // 23 slightly parted melancholic mouth
-        '......KDGGDGGGGGDDGDDK......', // 24 lower lip + jaw taper
-        '......KDGGGDKKKKDDGDDK......', // 25 under-lip shadow
-        '.......KDGGGGGGGGDDDK.......', // 26 jaw tapering toward chin
-        '........KDGGWGGGGDDK........', // 27 chin highlight
-        '.........KDDGGGGDDK.........', // 28 chin base
-        '..........KKKKKKKK..........', // 29 chin outline
-        '.........KDDDDDDKKK.........', // 30 neck shadow under chin
-        '.........KDGGGDDKKK.........', // 31 cylindrical metal neck
-        '.........KDGWGDDKKK.........', // 32 neck highlight
-        '.........KDGGGDDKKK.........', // 33
-        '........KDDGGGDDDKDK........', // 34 neck base
-        '......KKDGGDDDDDDKDDKK......', // 35 rounded shoulders begin
-        '....KKDGGGGGDDDDDDDDDDKK....', // 36
-        '..KKDGGWGGGGDDDDDDDDDDDDKK..', // 37 metal shoulder sheen
-        '.KDGGGGGGGGGGDDDDDDDDDDDDDK.', // 38
-        '.KDGGGGGGGGGGDDDDDDDDDDDDDK.', // 39
+        '...........KKKKKK...........', // 00 top of cranium (breaks 2px into top border)
+        '.........KKDGWWGDKK.........', // 01 metallic crown highlight (1px into top border)
+        '........KDGWWWWGGDDK........', // 02
+        '.......KDGGWWWWWGGDDK.......', // 03 forehead sheen
+        '......KDGGWGGGGGGDGDDK......', // 04 weathered metal texture
+        '......KDGGGGGGGGDGGDDK......', // 05
+        '.....KDGGWGGGGGGGDDGDDK.....', // 06
+        '.....KDGGGGGGGGGGGGDDDK.....', // 07
+        '.....KDGGGGGGWWGGGGGDDK.....', // 08 brow ridge
+        '.....KDGGKKKGWGDKKKDDDK.....', // 09 arched eye socket tops
+        '.....KDGKKKKKWGKKKKKDDK.....', // 10 deep black eye sockets
+        '.....KDGKWrRKWGKWrRKDDK.....', // 11 glowing red eyes + white glint
+        '.....KDGKrKrKWGKrKrKDDK.....', // 12 black pupils + bright red iris
+        '.....KDGKRRKKWGKRRKKDDK.....', // 13 lower eye socket rims
+        '...KKKDGDDGGGWGDGGDDDDKKK...', // 14 cheekbones + cup ear tops
+        '..KGGKDGGGGGGWGDGGGGDDKGGK..', // 15 long nose bridge + ear rims
+        '..KDKKDGGGGGGWGDGGGGDDKKDK..', // 16 hollow mechanical cup ears
+        '..KDKKDDGGGGWWGGDGGDDDKKDK..', // 17 nose tip flares
+        '..KDKKDDGGGDKKKKDGGDDDKKDK..', // 18 shadowed nostrils / underside
+        '...KDKDDGGGGGDDGGGGDDDKDK...', // 19 philtrum + lower ear taper
+        '....KKDDGGGDGWGDDGGDDDKK....', // 20 upper lip highlight
+        '.....KDDGGDKKKKKKDGDDDK.....', // 21 slightly parted melancholic mouth
+        '......KDGGDGGGGGDDGDDK......', // 22 lower lip + jaw taper
+        '......KDGGGDKKKKDDGDDK......', // 23 under-lip shadow
+        '.......KDGGGGGGGGDDDK.......', // 24 jaw tapering toward chin
+        '........KDGGWGGGGDDK........', // 25 chin highlight
+        '.........KDDGGGGDDK.........', // 26 chin base
+        '..........KKKKKKKK..........', // 27 chin outline
+        '.........KDDDDDDKKK.........', // 28 neck shadow under chin
+        '.........KDGGGDDKKK.........', // 29 cylindrical metal neck
+        '.........KDGWGDDKKK.........', // 30 neck highlight
+        '.........KDGGGDDKKK.........', // 31
+        '........KDDGGGDDDKDK........', // 32 neck base
+        '......KKDGGDDDDDDKDDKK......', // 33 rounded shoulders begin
+        '....KKDGGGGGDDDDDDDDDDKK....', // 34
+        '..KKDGGWGGGGDDDDDDDDDDDDKK..', // 35 metal shoulder sheen
+        '.KDGGGGGGGGGGDDDDDDDDDDDDDK.', // 36
+        '.KDGGGGGGGGGGDDDDDDDDDDDDDK.', // 37
+        'KDGGGGGGGGGGGGDDDDDDDDDDDDDK', // 38 shoulders stay flush at bottom edge
+        'KDGGGGGGGGGGGGDDDDDDDDDDDDDK', // 39
+        'KDGGGGGGGGGGGGDDDDDDDDDDDDDK', // 40
+        'KDGGGGGGGGGGGGDDDDDDDDDDDDDK', // 41
       ];
 
       const ox = ix + ((iw - 28) >> 1);
-      // Keep Frank's head inside the top edge on smaller preview cards
-      const oy = Math.max(iy - 1, iy + ((ih - frankArt.length) >> 1));
+      const oy = iy - 2; // Top of Frank's dome breaks 2px into the top white border
       for (let row = 0; row < frankArt.length; row++) {
         const py = oy + row;
-        if (py < iy || py >= iy + ih) continue;
+        // Allow top breakout into white border (y + 1) while keeping bottom white border intact
+        if (py < y + 1 || py >= iy + ih) continue;
         const line = frankArt[row];
         for (let col = 0; col < line.length; col++) {
           const px = ox + col;
@@ -1044,53 +1048,51 @@ export function drawCardBack(
       };
 
       const redSpecialArt = [
-        '............................', // 00
-        '............................', // 01
-        '............................', // 02
-        '............................', // 03 extra top headroom for the white border
-        '............KKK.............', // 04 teardrop headstock tip
-        '..........WKRrRKW...........', // 05 top tuning pegs + mahogany
-        '..........KRRRRRK...........', // 06
-        '.........WKRRWRRKW..........', // 07 mid tuners + signature glint
-        '..........KRRRRRK...........', // 08
-        '..........WKRRRKW...........', // 09 bottom tuning pegs
-        '...........KGGGK............', // 10 zero-fret / nut
-        '...........KDDDK............', // 11 ebony fretboard
+        '............KKK.............', // 00 teardrop headstock tip (2px into top border)
+        '..........WKRrRKW...........', // 01 top tuning pegs (1px into top border)
+        '..........KRRRRRK...........', // 02
+        '.........WKRRWRRKW..........', // 03 mid tuners + signature glint
+        '..........KRRRRRK...........', // 04
+        '..........WKRRRKW...........', // 05 bottom tuning pegs
+        '...........KGGGK............', // 06 zero-fret / nut
+        '...........KDDDK............', // 07 ebony fretboard
+        '...........KDGDK............', // 08 fret dot
+        '...........KDDDK............', // 09
+        '...........KDGDK............', // 10 fret dot
+        '...........KDDDK............', // 11
         '...........KDGDK............', // 12 fret dot
         '...........KDDDK............', // 13
-        '...........KDGDK............', // 14 fret dot
+        '...........KGGGK............', // 14 12th fret double dot
         '...........KDDDK............', // 15
-        '...........KGGGK............', // 16 12th fret double dot
+        '...........KDGDK............', // 16 fret dot
         '...........KDDDK............', // 17
-        '...........KDGDK............', // 18 fret dot
-        '.......KKK.KDDDK............', // 19 taller left horn top
-        '......KWRKKKDDDK............', // 20 left horn + white binding
-        '......KWRKKKKKKK.KKK........', // 21 right horn top
-        '.......KWRKKKKKKKRWK........', // 22 double cutaway + pickguard
-        '.......KWRKKGWGKWKWK........', // 23 pickup 1 + tremolo tip
-        '......KWRrKKKKKKGKKWK.......', // 24 waist + tremolo shaft
-        '.....KWRrRKKGWGKGKKRWK......', // 25 pickup 2 + tremolo
-        '.....KWRrRRKKKKKGKKKRWK.....', // 26 lower bout widens
-        '....KWRrRRRKGWGKGKKKKWK.....', // 27 pickup 3 + tremolo
-        '....KWRrRRRRKKKGKWKWKWK.....', // 28 upper switch row
-        '....KWRrRRRKGWGGKKKKKWK.....', // 29 silver roller bridge
-        '....KWRrRRRKGGGKKWKWKWK.....', // 30 bridge + lower switch row
-        '....KWRrRRRRKKKKRKKKKWK.....', // 31 black half-moon tailpiece
-        '.....KWRrRRRRKKRRKGWKWK.....', // 32 upper chrome knob
-        '.....KWRrRRRRRRRKKGGWK......', // 33 knob base + mahogany glow
-        '......KWRrRRRRRRKWKWK.......', // 34 lower chrome knob
-        '.......KWRRRRRRRRKWK........', // 35 lower bout curves in
-        '........KWWRRRRRWWK.........', // 36 bottom mahogany + binding
-        '.........KWWWWWWWK..........', // 37 crisp bottom white binding
-        '..........KKKGKKK...........', // 38 bottom outline + strap pin
-        '............................', // 39
+        '.......KKK.KDDDK............', // 18 taller left horn top
+        '......KWRKKKDDDK............', // 19 left horn + white binding
+        '......KWRKKKKKKK.KKK........', // 20 right horn top
+        '.......KWRKKKKKKKRWK........', // 21 double cutaway + pickguard
+        '.......KWRKKGWGKWKWK........', // 22 pickup 1 + tremolo tip
+        '......KWRrKKKKKKGKKWK.......', // 23 waist + tremolo shaft
+        '.....KWRrRKKGWGKGKKRWK......', // 24 pickup 2 + tremolo
+        '.....KWRrRRKKKKKGKKKRWK.....', // 25 lower bout widens
+        '....KWRrRRRKGWGKGKKKKWK.....', // 26 pickup 3 + tremolo
+        '....KWRrRRRRKKKGKWKWKWK.....', // 27 upper switch row
+        '....KWRrRRRKGWGGKKKKKWK.....', // 28 silver roller bridge
+        '....KWRrRRRKGGGKKWKWKWK.....', // 29 bridge + lower switch row
+        '....KWRrRRRRKKKKRKKKKWK.....', // 30 black half-moon tailpiece
+        '.....KWRrRRRRKKRRKGWKWK.....', // 31 upper chrome knob
+        '.....KWRrRRRRRRRKKGGWK......', // 32 knob base + mahogany glow
+        '......KWRrRRRRRRKWKWK.......', // 33 lower chrome knob
+        '.......KWRRRRRRRRKWK........', // 34 lower bout curves in
+        '........KWWRRRRRWWK.........', // 35 bottom mahogany + binding
+        '.........KWWWWWWWK..........', // 36 crisp bottom white binding
+        '..........KKKGKKK...........', // 37 bottom outline + strap pin
       ];
 
       const ox = ix + ((iw - 28) >> 1);
-      const oy = iy + ((ih - redSpecialArt.length) >> 1);
+      const oy = iy - 2; // Headstock tip breaks 2px into the top white border
       for (let row = 0; row < redSpecialArt.length; row++) {
         const py = oy + row;
-        if (py < iy || py >= iy + ih) continue;
+        if (py < y + 1 || py >= iy + ih) continue;
         const line = redSpecialArt[row];
         for (let col = 0; col < line.length; col++) {
           const px = ox + col;
