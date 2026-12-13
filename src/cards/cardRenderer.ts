@@ -763,43 +763,132 @@ export function drawCardBack(
       break;
     }
     case 5: {
-      // 6. The Red Special: Brian's guitar with high-contrast maple neck,
-      // fret dots, strings over the body, and white Burns Tri-Sonic pickups
+      // 6. The Red Special: Brian May's homemade mahogany guitar with crisp
+      // white binding, 3+3 teardrop headstock, ebony fretboard, black
+      // pickguard, three Burns Tri-Sonic pickups, tremolo arm, switches, and
+      // chrome knobs — framed by a soft EGA stage-spotlight and starlight
+      // backdrop (a subtle nod to Dr. Brian May's astrophysics) and a tiny
+      // silver sixpence in the corner.
+
+      // --- Background: radial dithered blue stage spotlight on deep black ---
       buf.fillRect(ix, iy, iw, ih, EGA.BLACK);
-      buf.strokeRect(ix, iy, iw, ih, EGA.BRIGHT_YELLOW);
-      buf.strokeRect(ix + 2, iy + 2, iw - 4, ih - 4, EGA.BROWN);
-      const redSpecial = [
-        '.....DDDD......',
-        '.....DWWD......',
-        '.....DDDD......',
-        '......BY.......',
-        '......B........',
-        '......BY.......',
-        '......B........',
-        '......BY.......',
-        '..RR..B..RR....',
-        '.RRRR.B.RRRR...',
-        'RRRRR.B.RRRRR..',
-        'RRRRRRBRRRRRR..',
-        'RRRRBBBBBRRRR..',
-        'RRRWBBWBBWRRR..',
-        'RRRRBBBBBRRRR..',
-        'RRRWBBWBBWRRR..',
-        'RRRRBBBBBRRRR..',
-        '.RRRWWWRRRRR...',
-        '.RRRRRRRRRRR...',
-        '..RRRRRRRRRR...',
-        '....RRRRRR.....',
+      const spotCx = cx;
+      const spotCy = iy + 24;
+      for (let py = 0; py < ih; py++) {
+        for (let px = 0; px < iw; px++) {
+          const dx = px - (spotCx - ix);
+          const dy = (py - (spotCy - iy)) * 0.75; // gentle vertical oval
+          const distSq = dx * dx + dy * dy;
+          if (distSq < 85) {
+            // Soft inner spotlight glow
+            buf.setPixel(ix + px, iy + py, EGA.BLUE);
+          } else if (distSq < 195 && (px + py) % 2 === 0) {
+            // Checkerboard EGA dither falloff into black
+            buf.setPixel(ix + px, iy + py, EGA.BLUE);
+          }
+        }
+      }
+
+      // Subtle Art Deco gold corner brackets (frames the card without crowding)
+      buf.hLine(ix + 1, iy + 1, 3, EGA.BROWN);
+      buf.vLine(ix + 1, iy + 1, 3, EGA.BROWN);
+      buf.setPixel(ix + 1, iy + 1, EGA.BRIGHT_YELLOW);
+
+      buf.hLine(ix + iw - 4, iy + 1, 3, EGA.BROWN);
+      buf.vLine(ix + iw - 2, iy + 1, 3, EGA.BROWN);
+      buf.setPixel(ix + iw - 2, iy + 1, EGA.BRIGHT_YELLOW);
+
+      buf.hLine(ix + 1, iy + ih - 2, 3, EGA.BROWN);
+      buf.vLine(ix + 1, iy + ih - 4, 3, EGA.BROWN);
+      buf.setPixel(ix + 1, iy + ih - 2, EGA.BRIGHT_YELLOW);
+
+      buf.hLine(ix + iw - 4, iy + ih - 2, 3, EGA.BROWN);
+      buf.vLine(ix + iw - 2, iy + ih - 4, 3, EGA.BROWN);
+      buf.setPixel(ix + iw - 2, iy + ih - 2, EGA.BRIGHT_YELLOW);
+
+      // Faint starlight / stage glints in the dark upper corners
+      const stars: Array<[number, number, EgaColor]> = [
+        [4, 5, EGA.BRIGHT_CYAN],
+        [7, 9, EGA.DARK_GRAY],
+        [3, 14, EGA.DARK_GRAY],
+        [23, 4, EGA.BRIGHT_WHITE],
+        [21, 9, EGA.BRIGHT_CYAN],
+        [24, 15, EGA.DARK_GRAY],
+        [24, 21, EGA.DARK_GRAY],
       ];
-      blitGrid(buf, redSpecial, cx - 7, iy + ((ih - 21) >> 1));
-      // Silver sixpence coin (bottom-left, clear of the guitar) + gold sparkle
-      buf.fillCircle(ix + 5, iy + ih - 6, 3, EGA.DARK_GRAY);
-      buf.fillCircle(ix + 5, iy + ih - 6, 2, EGA.LIGHT_GRAY);
-      buf.setPixel(ix + 4, iy + ih - 7, EGA.BRIGHT_WHITE);
-      buf.setPixel(ix + iw - 5, iy + ih - 7, EGA.BRIGHT_YELLOW);
-      buf.setPixel(ix + iw - 6, iy + ih - 8, EGA.BRIGHT_YELLOW);
-      buf.setPixel(ix + iw - 4, iy + ih - 8, EGA.BRIGHT_YELLOW);
-      buf.setPixel(ix + iw - 5, iy + ih - 9, EGA.BRIGHT_YELLOW);
+      for (const [sx, sy, col] of stars) {
+        if (sx < iw && sy < ih) buf.setPixel(ix + sx, iy + sy, col);
+      }
+
+      // Subtle silver sixpence coin tucked into the bottom-left corner
+      buf.fillRect(ix + 3, iy + ih - 6, 3, 3, EGA.LIGHT_GRAY);
+      buf.setPixel(ix + 3, iy + ih - 6, EGA.BRIGHT_WHITE);
+      buf.setPixel(ix + 5, iy + ih - 4, EGA.DARK_GRAY);
+
+      // --- Hand-sculpted 28x40 EGA sprite of Brian May's Red Special ---
+      const GUITAR_COLORS: Record<string, EgaColor> = {
+        K: EGA.BLACK,
+        R: EGA.RED,
+        r: EGA.BRIGHT_RED,
+        W: EGA.BRIGHT_WHITE,
+        G: EGA.LIGHT_GRAY,
+        D: EGA.DARK_GRAY,
+      };
+
+      const redSpecialArt = [
+        '............................', // 00
+        '............KKK.............', // 01 teardrop headstock tip
+        '..........WKRrRKW...........', // 02 top tuning pegs + mahogany
+        '..........KRRRRRK...........', // 03
+        '.........WKRRWRRKW..........', // 04 mid tuners + signature glint
+        '..........KRRRRRK...........', // 05
+        '..........WKRRRKW...........', // 06 bottom tuning pegs
+        '...........KGGGK............', // 07 zero-fret / nut
+        '...........KDDDK............', // 08 ebony fretboard
+        '...........KDGDK............', // 09 fret dot
+        '...........KDDDK............', // 10
+        '...........KDGDK............', // 11 fret dot
+        '...........KDDDK............', // 12
+        '...........KDGDK............', // 13 fret dot
+        '...........KDDDK............', // 14
+        '...........KGGGK............', // 15 12th fret double dot
+        '...........KDDDK............', // 16
+        '...........KDGDK............', // 17 fret dot
+        '...........KDDDK............', // 18
+        '.......KKK.KDDDK............', // 19 taller left horn top
+        '......KWRKKKDDDK............', // 20 left horn + white binding
+        '......KWRKKKKKKK.KKK........', // 21 right horn top
+        '.......KWRKKKKKKKRWK........', // 22 double cutaway + pickguard
+        '.......KWRKKGWGKWKWK........', // 23 pickup 1 + tremolo tip
+        '......KWRrKKKKKKGKKWK.......', // 24 waist + tremolo shaft
+        '.....KWRrRKKGWGKGKKRWK......', // 25 pickup 2 + tremolo
+        '.....KWRrRRKKKKKGKKKRWK.....', // 26 lower bout widens
+        '....KWRrRRRKGWGKGKKKKWK.....', // 27 pickup 3 + tremolo
+        '....KWRrRRRRKKKGKWKWKWK.....', // 28 upper switch row
+        '....KWRrRRRKGWGGKKKKKWK.....', // 29 silver roller bridge
+        '....KWRrRRRKGGGKKWKWKWK.....', // 30 bridge + lower switch row
+        '....KWRrRRRRKKKKRKKKKWK.....', // 31 black half-moon tailpiece
+        '.....KWRrRRRRKKRRKGWKWK.....', // 32 upper chrome knob
+        '.....KWRrRRRRRRRKKGGWK......', // 33 knob base + mahogany glow
+        '......KWRrRRRRRRKWKWK.......', // 34 lower chrome knob
+        '.......KWRRRRRRRRKWK........', // 35 lower bout curves in
+        '........KWWRRRRRWWK.........', // 36 bottom mahogany + binding
+        '.........KWWWWWWWK..........', // 37 crisp bottom white binding
+        '..........KKKGKKK...........', // 38 bottom outline + strap pin
+        '............................', // 39
+      ];
+
+      const ox = ix + ((iw - 28) >> 1);
+      const oy = iy + ((ih - redSpecialArt.length) >> 1);
+      for (let row = 0; row < redSpecialArt.length; row++) {
+        const line = redSpecialArt[row];
+        for (let col = 0; col < line.length; col++) {
+          const c = GUITAR_COLORS[line[col]];
+          if (c !== undefined) {
+            buf.setPixel(ox + col, oy + row, c);
+          }
+        }
+      }
       break;
     }
     case 6: {
@@ -848,41 +937,41 @@ export function drawCardBack(
         '............................', // 01
         '.....KKKK...................', // 02 curved chrome handle top
         '....KWWGGK..................', // 03 handle glint
-        '....KWK.KGK.................', // 04 handle loop + cord hook
-        '....KWK..KGK................', // 05 white cord + chrome stem
-        '....KWK..KGK................', // 06
-        '....KWK...KGK...............', // 07
-        '...KKWKKKKKGK...............', // 08 top of black bag collar
-        '...KWWKKKKKKK...............', // 09 bag collar band
-        '...KRWRRRRRKK...............', // 10 top of maroon cloth bag
-        '...KRWRRRYRrK...............', // 11 vertical lettering + fold
-        '...KRWRRRRrrK...............', // 12
-        '....KRWRRYRrrK..............', // 13
-        '....KRWRRRRrrK..............', // 14
-        '....KRWRRYRrrK..............', // 15
-        '....KRWRRRRrrK..............', // 16 full bag belly
-        '.....KRWRRYRrrK.............', // 17
-        '.....KRWRRRRrrK.............', // 18
-        '.....KRWRRYRrrK.............', // 19
-        '.....KRWRRRRrrK.............', // 20
-        '......KRWRRRrrK.............', // 21
-        '......KRRWRRrrK.............', // 22
-        '......KRRWRrrK..............', // 23
-        '.......KRWRrrK..KKKKK.......', // 24 bag taper + motor hood top
-        '.......KRRWrrK.KOYOOKK......', // 25 hood crown
-        '........KRWrrKKOYKKOOKK.....', // 26 hood + black center vent
-        '........KRWKGKOYKKYOOOKK....', // 27 gray coupling + sloped hood
-        '.........KWGKKOYKKYOOOKK....', // 28 coupling + bronze hood sides
-        '.........KW.KOOYKKYOOKKK....', // 29 cord exits bag + lower hood
-        '.......WWW..KOYKKYOOOYOKK...', // 30 cord curves left on carpet
-        '......WW....KOYOOOOOOYOKK...', // 31 wide bronze motor housing
-        '.....W.....KOOYYYYYYOOOKK...', // 32 metallic highlight ridge
-        '.....W.....KOOOOOOOOOOOKK...', // 33 lower housing
-        '......WW...KKKKKKKKKKKKKK...', // 34 thick black rubber bumper
-        '........WWW.KKKKKKKKKKKK....', // 35 bumper base
-        '...........WWWW.............', // 36 white cord sweeps right
-        '...............WWWW.........', // 37
-        '...................WWWW.....', // 38
+        '.....K..KGK.................', // 04 black cord + chrome stem
+        '.....K...KGK................', // 05
+        '.....K...KGK................', // 06
+        '.....K....KGK...............', // 07
+        '...KKDKKKKKGK...............', // 08 cord passing over black collar
+        '...KKDKKKKKKK...............', // 09 bag collar band
+        '...KRKRRRRRKK...............', // 10 top of maroon cloth bag
+        '...KRKRRRYRrK...............', // 11 vertical lettering + fold
+        '...KRKRRRRrrK...............', // 12
+        '....KRKRRYRrrK..............', // 13
+        '....KRKRRRRrrK..............', // 14
+        '....KRKRRYRrrK..............', // 15
+        '....KRKRRRRrrK..............', // 16 full bag belly
+        '.....KRKRRYRrrK.............', // 17
+        '.....KRKRRRRrrK.............', // 18
+        '.....KRKRRYRrrK.............', // 19
+        '.....KRKRRRRrrK.............', // 20
+        '......KRKRRRrrK.............', // 21
+        '......KRRKRRrrK.............', // 22
+        '......KRRKRrrK..............', // 23
+        '.......KRKRrrK..KKKKK.......', // 24 bag taper + motor hood top
+        '.......KRRKrrK.KOYOOKK......', // 25 hood crown
+        '........KRKrrKKOYKKOOKK.....', // 26 hood + black center vent
+        '........KRKKGKOYKKYOOOKK....', // 27 gray coupling + sloped hood
+        '.........KKGKKOYKKYOOOKK....', // 28 coupling + bronze hood sides
+        '.........K..KOOYKKYOOKKK....', // 29 cord exits bag + lower hood
+        '.......KKK..KOYKKYOOOYOKK...', // 30 black cord curves left on carpet
+        '......KK....KOYOOOOOOYOKK...', // 31 wide bronze motor housing
+        '.....K.....KOOYYYYYYOOOKK...', // 32 metallic highlight ridge
+        '.....K.....KOOOOOOOOOOOKK...', // 33 lower housing
+        '......KK...KKKKKKKKKKKKKK...', // 34 thick black rubber bumper
+        '........KKK.KKKKKKKKKKKK....', // 35 bumper base
+        '...........KKKK.............', // 36 black cord sweeps right
+        '...............KKKK.........', // 37
+        '...................KKKK.....', // 38
         '............................', // 39
       ];
 
