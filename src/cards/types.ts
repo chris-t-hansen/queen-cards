@@ -68,7 +68,7 @@ export const CARD_BACKS: ReadonlyArray<{ id: CardBackId; name: string; subtitle:
   { id: 4, name: "Wembley '86", subtitle: 'Yellow Jacket' },
   { id: 5, name: 'The Red Special', subtitle: "Brian's Guitar" },
   { id: 6, name: 'Break Free', subtitle: 'Vacuum & Checkers' },
-  { id: 7, name: 'The Miracle', subtitle: 'Four-In-One' },
+  { id: 7, name: 'Fat Bottom Girls', subtitle: 'Rocking World Go Round' },
   { id: 8, name: 'Harlequin Suit', subtitle: "Freddie's Diamonds" },
 ];
 
