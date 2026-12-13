@@ -74,15 +74,15 @@ const SUIT_ICON_GRIDS: Record<Suit, string[]> = {
     '.RRRRRRR.',
     '..RRRRR..',
   ],
-  // Classic U-yoke stage microphone on a stand: ribbed silver capsule,
-  // U-shaped cradle with 1px air gap, slim stem, and flat weighted base
+  // Freddie's silver ball mic on a stand (mini version of the Ace):
+  // crosshatched silver ball, black connector, slim pole, and flat base
   microphones: [
-    '...KKK...',
-    '..KWGDK..',
-    '..KDKDK..',
-    'K.KGGDK.K',
-    'K..KKK..K',
+    '..KKKKK..',
+    '.KWWKGDK.',
     '.KKKKKKK.',
+    '.KGGKDDK.',
+    '..KKKKK..',
+    '...KKK...',
     '....K....',
     '....K....',
     '..KKKKK..',
@@ -126,10 +126,10 @@ const SUIT_PIP_GRIDS: Record<Suit, string[]> = {
   ],
   microphones: [
     '..KKK..',
-    '..KWK..',
-    'K.KGK.K',
-    'K.KKK.K',
+    '.KWGDK.',
     '.KKKKK.',
+    '.KGDDK.',
+    '..KKK..',
     '...K...',
     '.KKKKK.',
   ],
