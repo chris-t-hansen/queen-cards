@@ -88,15 +88,15 @@ const SUIT_ICON_GRIDS: Record<Suit, string[]> = {
   ],
   // John Deacon's Fender P-Bass: upright (|), asymmetric headstock, black body + white pickguard
   bass: [
-    '....KKK..',
-    '....KK...',
-    '....K....',
-    '..K.K....',
-    '.KK.K.K..',
-    '.KKWWKK..',
-    '.KKWWKKK.',
-    '.KKKKKK..',
-    '..KKKK...',
+    'KK.......',
+    'KKK......',
+    '..K......',
+    '...K.....',
+    '....K.K..',
+    '...KKKKK.',
+    '...KKWKKK',
+    '....KWWKK',
+    '.....KKK.',
   ],
 };
 
@@ -133,13 +133,13 @@ const SUIT_PIP_GRIDS: Record<Suit, string[]> = {
     '...K...',
   ],
   bass: [
+    'KK.....',
+    'KK.....',
+    '..K....',
+    '...K.K.',
+    '..KKKK.',
+    '..KKWKK',
     '...KKK.',
-    '...K...',
-    '.K.K...',
-    '.KKK.K.',
-    '.KKWKK.',
-    '.KKKKK.',
-    '..KKK..',
   ],
 };
 
@@ -275,66 +275,84 @@ function drawAceArtwork(buf: EgaBuffer, suit: Suit, x: number, y: number, w: num
 
 /**
  * Draw the Robbie Williams Joker card (also serves as the Old Maid!).
- * Flat festive colors, black outlines, zero noise dithering.
+ * Hand-placed 26x38 EGA sprite inside the magenta frame so both JOKER
+ * and ROBBIE fit cleanly without overflowing the card border.
  */
 function drawRobbieJoker(buf: EgaBuffer, x: number, y: number, w: number, h: number): void {
-  // Flat magenta panel with crisp black frame + gold corner marks
-  buf.fillRect(x + 4, y + 4, w - 8, h - 8, EGA.MAGENTA);
+  const ix = x + 4;
+  const iy = y + 4;
+  const iw = w - 8;
+  const ih = h - 8;
+
+  // Flat magenta panel with crisp inner black frame
+  buf.fillRect(ix, iy, iw, ih, EGA.MAGENTA);
   buf.strokeRect(x + 3, y + 3, w - 6, h - 6, EGA.BLACK);
-  buf.fillRect(x + 5, y + 5, 4, 1, EGA.BRIGHT_YELLOW);
-  buf.fillRect(x + 5, y + 5, 1, 4, EGA.BRIGHT_YELLOW);
-  buf.fillRect(x + w - 9, y + 5, 4, 1, EGA.BRIGHT_YELLOW);
-  buf.fillRect(x + w - 6, y + 5, 1, 4, EGA.BRIGHT_YELLOW);
-  buf.fillRect(x + 5, y + h - 6, 4, 1, EGA.BRIGHT_YELLOW);
-  buf.fillRect(x + 5, y + h - 9, 1, 4, EGA.BRIGHT_YELLOW);
-  buf.fillRect(x + w - 9, y + h - 6, 4, 1, EGA.BRIGHT_YELLOW);
-  buf.fillRect(x + w - 6, y + h - 9, 1, 4, EGA.BRIGHT_YELLOW);
 
-  const cx = x + (w >> 1);
-  const cy = y + (h >> 1);
+  const JOKER_COLORS: Record<string, EgaColor> = {
+    K: EGA.BLACK,
+    W: EGA.BRIGHT_WHITE,
+    G: EGA.LIGHT_GRAY,
+    Y: EGA.BRIGHT_YELLOW,
+    r: EGA.BRIGHT_RED,
+    R: EGA.RED,
+  };
 
-  // Jester/rockstar collar: flat red with white diamond harlequin pattern
-  buf.fillRect(cx - 8, cy + 7, 16, 7, EGA.BRIGHT_RED);
-  buf.strokeRect(cx - 8, cy + 7, 16, 7, EGA.BLACK);
-  for (let i = -1; i <= 1; i++) {
-    const dx = i * 5;
-    buf.setPixel(cx + dx, cy + 9, EGA.BRIGHT_WHITE);
-    buf.setPixel(cx + dx - 1, cy + 10, EGA.BRIGHT_WHITE);
-    buf.setPixel(cx + dx + 1, cy + 10, EGA.BRIGHT_WHITE);
-    buf.setPixel(cx + dx, cy + 11, EGA.BRIGHT_WHITE);
+  const robbieArt = [
+    '..........................', // 00 top margin
+    '..YYY..YY..Y..Y.YYYY.YYY..', // 01 JOKER (24px wide, centered)
+    '....Y.Y..Y.Y.Y..Y....Y..Y.', // 02
+    '....Y.Y..Y.YY...YYY..YYY..', // 03
+    '.Y..Y.Y..Y.Y.Y..Y....Y.Y..', // 04
+    '..YY...YY..Y..Y.YYYY.Y..Y.', // 05
+    '..........................', // 06
+    '............K.............', // 07 tapered spiked hair tip
+    '..........KKKKK...........', // 08
+    '.........KKKKKKK..........', // 09
+    '........KKKKKKKKK.........', // 10
+    '........KrrrrrrrK.........', // 11 forehead
+    '.......KrrrrrrrrRK........', // 12 forehead + right cel shadow
+    '.......KrKKrrrKKRK........', // 13 thick expressive eyebrows
+    '.......KrKWrrrKWRK........', // 14 eyes with white glints
+    '......KrrrrrRrrrrRK.......', // 15 ears + nose bridge
+    '.......KrrrrRRrrrK........', // 16 nose tip + cheeks
+    '.......KrrRrrrrRrK........', // 17 dimples
+    '.......KrrrRRRRrRK........', // 18 cheeky closed-lip smirk
+    '........KrrrrrrRK....G....', // 19 jaw + mic top
+    '.........KrrrrRK....GWG...', // 20 chin + silver mic ball
+    '..........KKKKK.....GGG...', // 21 chin outline + mic base
+    '...........KrK.......K....', // 22 neck + mic handle
+    '.....KKKKKKKKKKKKKKK.K....', // 23 harlequin collar top + mic
+    '.....KYrrrrrrrrrrrYK.K....', // 24 gold corner studs
+    '.....KrrWrrrWrrrWrrK..K...', // 25 white harlequin diamonds
+    '.....KrWWWrWWWrWWWrK..K...', // 26
+    '.....KrrWrrrWrrrWrrK...K..', // 27
+    '.....KrrrrrrrrrrrrrK...K..', // 28
+    '.....KKKKKKKKKKKKKKK......', // 29 collar bottom outline
+    '..........................', // 30
+    '.WWW..WWW.WWW..WWW..W.WWW.', // 31 ROBBIE (24px wide, centered)
+    '.W..W.W.W.W..W.W..W.W.W...', // 32
+    '.WWW..W.W.WWW..WWW..W.WW..', // 33
+    '.W.W..W.W.W..W.W..W.W.W...', // 34
+    '.W..W.WWW.WWW..WWW..W.WWW.', // 35
+    '..........................', // 36 bottom margin
+    '..........................', // 37
+  ];
+
+  const ox = ix + ((iw - 26) >> 1);
+  const oy = iy + ((ih - robbieArt.length) >> 1);
+  for (let row = 0; row < robbieArt.length; row++) {
+    const py = oy + row;
+    if (py < iy || py >= iy + ih) continue;
+    const line = robbieArt[row];
+    for (let col = 0; col < line.length; col++) {
+      const px = ox + col;
+      if (px < ix || px >= ix + iw) continue;
+      const c = JOKER_COLORS[line[col]];
+      if (c !== undefined) {
+        buf.setPixel(px, py, c);
+      }
+    }
   }
-  buf.setPixel(cx - 7, cy + 8, EGA.BRIGHT_YELLOW);
-  buf.setPixel(cx + 7, cy + 8, EGA.BRIGHT_YELLOW);
-
-  // Robbie's head: flat skin, hard-edge shadow, black outline
-  buf.fillEllipse(cx, cy - 1, 6, 7, EGA.BLACK);
-  buf.fillEllipse(cx, cy - 1, 5, 6, EGA.BRIGHT_RED);
-  buf.fillEllipse(cx + 2, cy, 3, 4, EGA.RED);
-  // Cheeky spiky dark hair
-  buf.fillRect(cx - 6, cy - 9, 12, 4, EGA.BLACK);
-  buf.setPixel(cx - 4, cy - 10, EGA.BLACK);
-  buf.setPixel(cx - 1, cy - 11, EGA.BLACK);
-  buf.setPixel(cx + 2, cy - 10, EGA.BLACK);
-  buf.setPixel(cx + 5, cy - 10, EGA.BLACK);
-  // Mischievous raised eyebrows & eyes
-  buf.hLine(cx - 4, cy - 4, 3, EGA.BLACK);
-  buf.hLine(cx + 2, cy - 5, 3, EGA.BLACK);
-  buf.setPixel(cx - 3, cy - 2, EGA.BLACK);
-  buf.setPixel(cx + 3, cy - 2, EGA.BLACK);
-  buf.setPixel(cx - 2, cy - 2, EGA.BRIGHT_WHITE);
-  buf.setPixel(cx + 2, cy - 2, EGA.BRIGHT_WHITE);
-  // Huge cheeky grin
-  buf.hLine(cx - 3, cy + 2, 7, EGA.BRIGHT_WHITE);
-  buf.hLine(cx - 2, cy + 3, 5, EGA.BRIGHT_WHITE);
-  buf.setPixel(cx - 4, cy + 1, EGA.BLACK);
-  buf.setPixel(cx + 4, cy + 1, EGA.BLACK);
-  // Little handheld mic on right
-  buf.fillCircle(cx + 8, cy + 3, 2, EGA.LIGHT_GRAY);
-  buf.setPixel(cx + 7, cy + 2, EGA.BRIGHT_WHITE);
-  buf.line(cx + 8, cy + 5, cx + 10, cy + 10, EGA.BLACK);
-
-  drawText(buf, 'JOKER', cx, y + 5, { color: EGA.BRIGHT_YELLOW, align: 'center' });
-  drawText(buf, 'ROBBIE', cx, y + h - 11, { color: EGA.BRIGHT_WHITE, align: 'center' });
 }
 
 /**
