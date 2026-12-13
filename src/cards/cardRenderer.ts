@@ -483,39 +483,78 @@ export function drawCardBack(
 
   switch (backId) {
     case 0: {
-      // 1. Queen Crest: gold crown + Q monogram + red roses on royal black
+      // 1. Queen Crest: EGA-distilled heraldry inspired by Freddie's logo —
+      // fiery phoenix spreading its wings above the crab, crimson Q oval
+      // enclosing the royal crown, flanking rampant golden lions, tiny
+      // fairy glints over green stems, and the QUEEN wordmark on royal black.
       buf.fillRect(ix, iy, iw, ih, EGA.BLACK);
-      buf.strokeRect(ix, iy, iw, ih, EGA.BRIGHT_YELLOW);
-      buf.strokeRect(ix + 2, iy + 2, iw - 4, ih - 4, EGA.BROWN);
-      const crowY = iy + Math.max(4, Math.floor(ih * 0.12));
-      // Crown: 3 points, band, red jewels
-      buf.fillRect(cx - 6, crowY + 4, 13, 3, EGA.BRIGHT_YELLOW);
-      buf.hLine(cx - 6, crowY + 6, 13, EGA.BROWN);
-      buf.fillRect(cx - 6, crowY + 1, 2, 3, EGA.BRIGHT_YELLOW);
-      buf.fillRect(cx - 1, crowY, 2, 4, EGA.BRIGHT_YELLOW);
-      buf.fillRect(cx + 4, crowY + 1, 2, 3, EGA.BRIGHT_YELLOW);
-      buf.setPixel(cx - 4, crowY + 5, EGA.BRIGHT_RED);
-      buf.setPixel(cx, crowY + 5, EGA.BRIGHT_RED);
-      buf.setPixel(cx + 4, crowY + 5, EGA.BRIGHT_RED);
-      // Grand Q monogram
-      drawText(buf, 'Q', cx, crowY + 10, {
-        color: EGA.BRIGHT_WHITE,
-        align: 'center',
-        scale: 2,
-        bold: true,
-      });
-      // Red roses flanking (from the real crest)
-      const roseY = crowY + 17;
-      for (const rx of [ix + 5, ix + iw - 6]) {
-        buf.fillCircle(rx, roseY, 2, EGA.BRIGHT_RED);
-        buf.setPixel(rx, roseY, EGA.RED);
-        buf.setPixel(rx + 2, roseY + 1, EGA.GREEN);
-        buf.setPixel(rx - 2, roseY + 1, EGA.GREEN);
+
+      // Subtle royal hairline frame with gold corner studs
+      buf.strokeRect(ix, iy, iw, ih, EGA.BROWN);
+      buf.setPixel(ix, iy, EGA.BRIGHT_YELLOW);
+      buf.setPixel(ix + iw - 1, iy, EGA.BRIGHT_YELLOW);
+      buf.setPixel(ix, iy + ih - 1, EGA.BRIGHT_YELLOW);
+      buf.setPixel(ix + iw - 1, iy + ih - 1, EGA.BRIGHT_YELLOW);
+
+      const CREST_COLORS: Record<string, EgaColor> = {
+        K: EGA.BLACK,
+        W: EGA.BRIGHT_WHITE,
+        G: EGA.LIGHT_GRAY,
+        Y: EGA.BRIGHT_YELLOW,
+        O: EGA.BROWN,
+        r: EGA.BRIGHT_RED,
+        R: EGA.RED,
+        g: EGA.GREEN,
+      };
+
+      const queenCrestArt = [
+        '.......WW....r....WW........', // 00 phoenix wing arches + head crest
+        '.....WWYYO..rOO...OYYWW.....', // 01 upper wings + phoenix head
+        '....WYYOOr..OYKr..rOOYYW....', // 02 curved neck + eye
+        '...WYOOrR..r.OYY...RrOOYW...', // 03 beak + fiery wing feathers
+        '..WYOOrR...r..OY....RrOOYW..', // 04 wide outstretched wings
+        '.WYOOrR..Y.r..OY..Y..RrOOYW.', // 05 inner plumes
+        '.YOOrR..YO..rYrY..OY..RrOOY.', // 06 flames rising beneath phoenix
+        '..OrR..YO..rYRYRr..OY..RrO..', // 07 wingtips + fire
+        '...r....O..rOOOOr..O....r...', // 08 Cancer crab perched on Q
+        '.....Y....rRRRRRRr....Y.....', // 09 lion crowns + top of crimson Q
+        '....YYY..rRR....RRr..YYY....', // 10 lion manes + Q upper arc
+        '...YYOYY.rR..YY..Rr.YYOYY...', // 11 lion heads + crown orb/cross
+        '.Y.YOOYY.rRY.YY.YRr.YYOOY.Y.', // 12 tails, manes, crown arches
+        '.Y..OOYYYrRYrrrrYRrYYYOO..Y.', // 13 paws on Q + crown red velvet
+        '..Y.OOYY.rRYrrrrYRr.YYOO.Y..', // 14 lion chests + crown velvet
+        '..Y..OYY.rRYYYYYYRr.YYO..Y..', // 15 lion waists + gold crown band
+        '...Y.OYY.rROWWWWORr.YYO.Y...', // 16 lion hips + ermine/jewel trim
+        '....OOY.GrR......RrG.YOO....', // 17 hind legs + fairy wing glints
+        '....OY.GWrRR....RRrWG.YO....', // 18 legs + Q lower arc
+        '...OY..GW.rRRRRRRr.WG..YO...', // 19 fairies + Q base
+        '..gOYg..G..rRRRRr..G..gYOg..', // 20 green rose stems + Q base
+        '.g.Ogg.g.....rRRRr..g.ggO.g.', // 21 vines + swooping red ribbon
+        '.............rRRRRr.........', // 22 ribbon tail curls right
+        '............................', // 23 spacer
+        '....rr..r.r.rrr.rrr.r..r....', // 24 QUEEN wordmark
+        '...r..r.r.r.r...r...rr.r....', // 25
+        '...r..r.r.r.rr..rr..r.rr....', // 26
+        '...r..r.r.r.r...r...r..r....', // 27
+        '....rr..rrr.rrr.rrr.r..r....', // 28
+        '.....rrr....................', // 29 sweeping Q tail
+      ];
+
+      const ox = ix + ((iw - 28) >> 1);
+      const oy = iy + ((ih - queenCrestArt.length) >> 1);
+      for (let row = 0; row < queenCrestArt.length; row++) {
+        const py = oy + row;
+        if (py < iy + 1 || py >= iy + ih - 1) continue;
+        const line = queenCrestArt[row];
+        for (let col = 0; col < line.length; col++) {
+          const px = ox + col;
+          if (px < ix + 1 || px >= ix + iw - 1) continue;
+          const c = CREST_COLORS[line[col]];
+          if (c !== undefined) {
+            buf.setPixel(px, py, c);
+          }
+        }
       }
-      // Gold sparkle studs at the bottom
-      buf.setPixel(cx - 5, iy + ih - 5, EGA.BRIGHT_YELLOW);
-      buf.setPixel(cx + 5, iy + ih - 5, EGA.BRIGHT_YELLOW);
-      buf.setPixel(cx, iy + ih - 6, EGA.BRIGHT_YELLOW);
       break;
     }
     case 1: {
