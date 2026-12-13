@@ -568,49 +568,43 @@ export function drawCardBack(
       };
 
       const borapArt = [
-        '............................', // 00 top margin
-        '............................', // 01
-        '.........DD.DDDD.DD.........', // 02 Brian May's dark curls
-        '........D.DKDDDDKD.D........', // 03
-        '.......D.DKrrrrrrKD.D.......', // 04 Brian forehead
-        '.......D.DKrKrrKrKD.D.......', // 05 Brian eyes (1px)
-        '.......D.DKrrrrrrKD.D.......', // 06 Brian cheeks
-        '........D.KrrRRrrK.D........', // 07 Brian lips
-        '........D..KOrrOK..D........', // 08 Brian jaw
-        '...OOOOOO....OO....DDDDDD...', // 09 Roger hair, Brian chin, John hair
-        '..OOOOOOOO........DDDOOODD..', // 10 Roger & John hair crowns
-        '.OOOrrrrOOO......DOOrrrrOOD.', // 11 Roger & John bangs + foreheads
-        '.OOrrrrrrOO......DOrrrrrrOD.', // 12
-        '.OOrKrrKrOO......DOrKrrKrOD.', // 13 Roger & John eyes (1px)
-        '.OOrrrrrrOO......DOrrrrrrOD.', // 14 Roger & John cheeks
-        '.OOrrRRrrOO......DOrrRRrrOD.', // 15 Roger & John lips
-        '.OO.KrrK.OO..DD..DO.KrrK.OD.', // 16 Roger & John chins, Freddie hair top
-        '..O..OO..O.DD..DD.D..OO..D..', // 17 trailing hair, Freddie hair
-        '.........DDDD..DDDD.........', // 18 Freddie parted bangs
-        '........DDKrrrrrrKDD........', // 19 Freddie forehead
-        '........DDKrKrrKrKDD........', // 20 Freddie eyes (1px)
-        '........DDKrrrrrrKDD........', // 21 Freddie cheeks
-        '........DDKrrRRrrKDD........', // 22 Freddie lips
-        '.........DK.OrrO.KD.........', // 23 Freddie jaw
-        '.............OO.............', // 24 Freddie chin shadow
-        '............................', // 25 black gap above hands
-        '............................', // 26
-        '.....r................r.....', // 27 Freddie's splayed fingertips
-        '...r..r...r......r...r..r...', // 28 fingers + inner thumbs
-        '....r..r..r......r..r..r....', // 29
-        '..r..r..rrr......rrr..r..r..', // 30 fingers + palms
-        '...r..rrrrr......rrrrr..r...', // 31
-        '....O.Orrrrr....rrrrrO.O....', // 32 pinkies + lower palms
-        '.......OrrrO....OrrrO.......', // 33 wrists
-        '.........OrrO..OrrO.........', // 34 wrists crossing
-        '..........ODDDDDDO..........', // 35 dark sleeves crossing
-        '...........DDDDDD...........', // 36
-        '............................', // 37 bottom margin
-        '............................', // 38
-        '............................', // 39
+        '..........................', // 00 top black margin
+        '.........D.DDDD.D.........', // 01 Brian May's curly crown (fully visible)
+        '........DD.DDDD.DD........', // 02
+        '.......D.DDDDDDDD.D.......', // 03 curls framing forehead
+        '.......DDKrrrrrrKDD.......', // 04 Brian forehead
+        '......D.DKrKrrKrKD.D......', // 05 Brian eyes + side curls
+        '.......DDKrrrrrrKDD.......', // 06 Brian cheeks
+        '.......D.KrrRRrrK.D.......', // 07 Brian lips
+        '........D.KOrrOK.D........', // 08 Brian jaw
+        '..OOOOOO....OO....DDDDDD..', // 09 Roger hair, Brian chin, John hair
+        '.OOOOOOOO........DDDOOODD.', // 10 Roger & John hair crowns
+        '.OOOrrrrOOO....DOOrrrrOOD.', // 11 Roger & John bangs + foreheads
+        '.OOrrrrrrOO....DOrrrrrrOD.', // 12
+        '.OOrKrrKrOO....DOrKrrKrOD.', // 13 Roger & John eyes
+        '.OOrrrrrrOO....DOrrrrrrOD.', // 14 Roger & John cheeks
+        '.OOrrRRrrOO....DOrrRRrrOD.', // 15 Roger & John lips
+        '.OO.OrrO.OO.DD.DO.OrrO.OD.', // 16 Roger & John chins, Freddie hair top
+        '..O..OO..O.D..D.D..OO..D..', // 17 trailing hair, Freddie hair
+        '.........DDD..DDD.........', // 18 Freddie parted bangs
+        '........DDrrrrrrDD........', // 19 Freddie forehead
+        '........DDrKrrKrDD........', // 20 Freddie eyes
+        '........DDrrrrrrDD........', // 21 Freddie cheeks
+        '........DDrrRRrrDD........', // 22 Freddie lips
+        '.........D.OrrO.D.........', // 23 Freddie jaw
+        '............OO............', // 24 Freddie chin
+        '..........................', // 25 black gap above hands
+        '..........................', // 26
+        '.......r..........r.......', // 27 compact splayed fingertips
+        '.....r..r.r....r.r..r.....', // 28 fingers + inner thumbs
+        '......r.rrr....rrr.r......', // 29 fingers meeting palms
+        '.....r.rrrr....rrrr.r.....', // 30 lower fingers + palms
+        '......Orrrr....rrrrO......', // 31 palm bases
+        '.........OrO..OrO.........', // 32 crossed wrists
+        '..........DDDDDD..........', // 33 crossed dark sleeves
       ];
 
-      const ox = ix + ((iw - 28) >> 1);
+      const ox = ix + ((iw - 26) >> 1);
       const oy = iy + ((ih - borapArt.length) >> 1);
       for (let row = 0; row < borapArt.length; row++) {
         const py = oy + row;
